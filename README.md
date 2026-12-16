@@ -213,3 +213,46 @@ A few things worth knowing about how it works:
 - **Hinglish becomes Devanagari** for the voices, using a word list and rules built from real scripts (`tools/hinglish-*`), while captions stay in the way you wrote them.
 - **The steps protect the video.** A passed check is remembered for the exact text of the story, and any edit closes the voice and video steps again. If the engine changes while a page is open, the server refuses to render with the old one.
 - **It stays on your computer.** Stories, voices, songs and your own pictures live in local folders; nothing is sent anywhere except to Voice Studio on the same machine.
+
+## Project layout
+
+```text
+server.mjs           the local server: stories, voices, songs, video export, your own pictures
+render.mjs           draws a film page to frames with headless Chrome
+kit/
+  story.js           reads a story: title, cast, scenes, lines, actions, things, words
+  film.js            the director: stages every line and draws the film
+  film.html          the page the stage and the renderer both play
+  chars.js           the people: faces, clothes, poses
+  sets.js            how a scene is set
+  places-*.js        the 110 places
+  things*.js         the 189 things, animals included
+  hinglish.js        Hinglish to Devanagari for the voices
+  ambience.mjs       background sounds, footsteps and effects
+web/src/
+  App.tsx            the one screen
+  Diary.tsx          where the story is written, with line badges
+  Stage.tsx          the film stage and the Short switch
+  Strip.tsx          the scene strip
+  Cast.tsx           the cast, voices and clothes
+  GoButton.tsx       Check story, Add voices, Make video
+  Picker.tsx         pick places, things and people from pictures
+  Guide.tsx          every word the studio understands
+  studio.ts          the studio's state and the three steps
+sounds/              CC0 recordings, with their credits
+library/             your own pictures as places and things
+qa-stories/          eleven test stories
+tools/               coverage, phrasing, Hinglish and QA tools
+ui/fonts/            the bundled fonts
+docs/                pictures and the demo used on this page
+```
+
+## Credits
+
+Designed and built by [**SatyaNagu**](https://github.com/SatyaNagu).
+
+Sounds are CC0, from Kenney's free packs and Freesound; each one is listed in [sounds/CREDITS.md](sounds/CREDITS.md). Figtree, Fraunces and Anek Devanagari are open fonts under the SIL Open Font Licence.
+
+## Licence
+
+Released under the [MIT Licence](LICENSE). You are free to use, change and share it, as long as the copyright notice stays with it.
