@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Scriptly film</title>
+<style>html,body{margin:0;padding:0;background:#07080f;overflow:hidden;width:100vw;height:100vh}svg{display:block;width:100vw;height:100vh}</style></head><body>
+<script src="chars.js"></script>
+<script src="story.js"></script>
+<script src="film.js"></script>
+<script src="sets.js"></script>
+<script src="things.js"></script>
+<script>
+// The rest of the library is loaded in this order; a file that is missing is simply skipped.
+// Last come the owner's own pictures (library/library.js, written by the server).
+const EXTRA = ['places-indoor.js', 'places-outdoor.js', 'places-more.js', 'places-extra.js', 'places-plus.js', 'things-more.js', 'things-extra.js', 'things-plus.js', 'things-home.js', 'things-animals.js', 'hinglish.js', '/library/library.js'];
+const load = src => new Promise(res => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = res; document.body.appendChild(s); });
+const ready = EXTRA.reduce((p, f) => p.then(() => load(f)), Promise.resolve());
+// opened by the exporter with ?project=<id>: draw that project's saved plan. Opened by the studio: it calls loadFilm itself.
+const q = new URLSearchParams(location.search), id = q.get('project');
+// the studio added or removed one of the owner's pictures: load the list again
+addEventListener('message', e => { if (e.data && e.data.reloadLibrary) load('/library/library.js?' + e.data.reloadLibrary); });
+ready.then(() => {
+  if (id) fetch('/projects/' + encodeURIComponent(id).replace(/%2F/gi, '/') + '/film.json').then(r => r.json()).then(f => { loadFilm(f); seek(0); });
+  else if (window.parent !== window) window.parent.postMessage({ stage: 'ready' }, '*');
+});
+</script>
+</body></html>
