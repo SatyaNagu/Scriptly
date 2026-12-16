@@ -1,5 +1,5 @@
-// The guide's renderer (video/render.mjs) at 1920 x 1080, with a frame range so several Chromes can share one film.
-// usage: node render16.mjs <page.html> <outDir> [fps] [onlyTimes|-] [startFrame] [endFrame]
+// Renders the film page to frames at 1920 x 1080, with a frame range so several Chromes can share one film.
+// usage: node render.mjs <page.html> <outDir> [fps] [onlyTimes|-] [startFrame] [endFrame]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
