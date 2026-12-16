@@ -50,3 +50,26 @@ Scriptly draws the places and the people, acts out every line, adds voices and s
 </div>
 
 The same clip in better quality, as a video: [docs/demo.mp4](docs/demo.mp4). Everything in it was drawn and acted by Scriptly from the story on the left.
+
+## What it is
+
+Scriptly is a film studio on one screen. On the left is a diary where you write the story. On the right is the film, playing live as you type. Under it are the scenes, the cast, and three steps that take the story from words to a finished video.
+
+You don't place anyone, draw anything or edit a timeline. Write `[bus stop, rain, evening]` and you are at a bus stop in the rain. Write `Riya walks in` and she walks in. Write `Riya has an umbrella in her right hand` and the umbrella is there, in that hand. A line with a name, like `Aman: thank you`, is spoken by Aman; a line without one is said by the storyteller.
+
+Everything runs on your own computer, for free. Your stories, voices and films never leave it.
+
+## What's inside
+
+- **110 places,** from a home, a kitchen and a hostel room to a railway station, a mela, a hospital, a beach and a wedding.
+- **189 things** to hold, wear or have nearby, including 33 animals and 15 things you can ride.
+- **66 kinds of people,** with faces, clothes and voices set by one Cast line: `Cast: Riya (girl), Maa (mother)`.
+- **About 105 actions and 22 feelings.** Walk in, sit, hug, give a rose, run, cry, laugh, kneel, carry, call.
+- **Light and weather.** Morning, evening, night, rain, petals, snow and fireworks.
+- **Film making.** Close-ups, wide shots, camera moves, slow motion, cards between scenes, phone texts, split-screen calls and game chat.
+- **Hindi, Hinglish and English.** Hinglish lines are turned into Devanagari for the voices, and captions are written for you.
+- **Sound.** Background sound for each place, footsteps, claps, a text arriving, a heart cracking.
+- **Long videos and Shorts,** from the same story, with one switch.
+- **A guide inside the app** with every word it understands, over 600, each with a **Use** button that writes the line for you.
+- **Your own pictures** can become places and things.
+- **It forgives you.** Every word has its synonyms and common typos: house is home, sat is sits.
