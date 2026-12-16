@@ -1,0 +1,443 @@
+/* Scriptly. One screen: the diary on the left, the film on the right.
+   The room is a rose-plum night; its light comes from the place the film is in. Orange means "this is playing or picked". */
+@font-face { font-family: "Figtree"; src: url("/ui/fonts/figtree-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("/ui/fonts/fraunces-latin-full-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("/ui/fonts/fraunces-latin-wght-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Anek Devanagari"; src: url("/ui/fonts/anek-devanagari-devanagari-wght-normal.woff2") format("woff2"); font-weight: 100 800; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; font-display: swap; }
+
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #ff4f7b; }
+@property --beat { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+:root {
+  --bg: #150f17; --raised: #211827; --raised2: #2c2033; --line: #3b2d44;
+  --text: #f6eff7; --quiet: #ab9db4; --lilac: #b4a5ff; --rose: #ff4f7b; --focus: #ffa24a;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --glow: #ff4f7b; --beat: 0;
+  transition: --glow 900ms var(--ease);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.45 "Figtree", "Anek Devanagari", "Nirmala UI", system-ui, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
+
+/* the room's light: taken from the scene on the stage */
+.room { position: fixed; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 72% 34%, color-mix(in oklab, var(--glow) 34%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 12% 96%, color-mix(in oklab, var(--rose) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, .34)); }
+
+.app { position: relative; height: 100dvh; display: grid; grid-template-columns: minmax(380px, 38fr) minmax(0, 62fr); gap: 22px; padding: 22px; }
+
+/* ---------- the diary ---------- */
+.diary { display: flex; flex-direction: column; min-height: 0; border-radius: 22px; padding: 18px 20px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015)), rgba(27, 19, 32, .72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 30px 60px -30px rgba(0, 0, 0, .8); }
+.diary-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 9px; font: 800 21px/1 "Figtree"; letter-spacing: -.02em; color: var(--text); white-space: nowrap; }
+/* the Reel S logo: a dark strip with film frames rolling along it */
+.reel-logo { width: 28px; height: 32px; flex: none; overflow: visible; }
+.reel-logo path { fill: none; }
+.reel-strip { stroke: #2a1d38; stroke-width: 26; stroke-linecap: round; }
+.reel-film { stroke-width: 14; stroke-dasharray: 13 5; animation: reel-roll 1.6s linear infinite; }
+@keyframes reel-roll { to { stroke-dashoffset: -36; } }
+.heart { width: 20px; height: 18px; fill: var(--rose); transform: scale(calc(1 + var(--beat) * .5)); filter: drop-shadow(0 0 calc(var(--beat) * 14px) var(--rose)); }
+.pages { display: flex; gap: 6px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.pages button { flex: none; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 7px 12px; border-radius: 999px; font-size: 13px; color: var(--quiet);
+  background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); transition: transform 140ms var(--ease), color 200ms, background 200ms; }
+.pages button:hover { color: var(--text); background: rgba(255, 255, 255, .09); }
+.pages button:active { transform: scale(.95); }
+.pages button.on { color: #1a1016; background: var(--text); }
+.pages button.new { color: var(--rose); font-weight: 700; }
+.title { margin: 16px 2px 10px; font: italic 560 clamp(26px, 2.6vw, 40px)/1.08 "Fraunces", "Anek Devanagari", serif; letter-spacing: -.01em; text-wrap: balance;
+  background: linear-gradient(90deg, #fff, color-mix(in oklab, var(--glow) 55%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.page { position: relative; flex: 1; min-height: 0; border-radius: 16px; overflow: hidden;
+  background: repeating-linear-gradient(180deg, transparent 0 33px, rgba(255, 255, 255, .035) 33px 34px), rgba(12, 8, 14, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
+.paper, #text { position: absolute; inset: 0; margin: 0; border: 0; padding: 12px 18px 60px 46px; font: 400 17px/34px "Anek Devanagari", "Figtree", "Nirmala UI", sans-serif; letter-spacing: 0;
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; tab-size: 2; }
+.paper { pointer-events: none; color: var(--text); height: max-content; min-height: 100%; }
+#text { resize: none; background: transparent; color: transparent; caret-color: var(--focus); outline: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#text::selection { background: color-mix(in oklab, var(--lilac) 38%, transparent); }
+.ln { position: relative; min-height: 34px; }
+.ln.h1 { color: var(--rose); }
+.ln.tag span { border-radius: 9px; background: color-mix(in oklab, var(--c, var(--lilac)) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--c, var(--lilac)) 50%, transparent); color: #fff; padding: 3px 0; }
+.ln.tag.lost span { background: none; box-shadow: 0 0 0 1px var(--line); color: var(--quiet); }
+.ln .who { color: var(--c); font-weight: 400; }
+.ln .cap { color: var(--quiet); }
+.ln .fx { color: var(--lilac); }
+.ln.now::before { content: ""; position: absolute; left: -46px; right: -18px; top: 1px; bottom: 1px; background: linear-gradient(90deg, color-mix(in oklab, var(--focus) 22%, transparent), transparent 70%); border-left: 3px solid var(--focus); }
+.gutter { position: absolute; left: 0; top: 0; width: 44px; pointer-events: none; }
+.gutter button { position: absolute; left: 10px; width: 26px; height: 26px; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; transition: transform 140ms var(--ease); }
+.gutter button:hover { transform: scale(1.25); } .gutter button:active { transform: scale(.9); }
+.gutter i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c); }
+.gutter .voiced i { background: var(--c); }
+.gutter .now i { box-shadow: 0 0 0 3px var(--focus), 0 0 14px var(--focus); background: var(--focus); }
+
+.diary-foot { display: flex; align-items: center; gap: 8px; padding-top: 12px; flex-wrap: wrap; }
+.ink { padding: 9px 14px; border-radius: 12px; font-size: 13.5px; color: var(--quiet); background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); transition: transform 140ms var(--ease), color 200ms, background 200ms; }
+.ink b { color: var(--lilac); font-weight: 700; margin-right: 4px; font-family: "Figtree"; }
+.ink:hover { color: var(--text); background: rgba(255, 255, 255, .09); } .ink:active { transform: scale(.95); }
+.say { margin: 0 2px 0 auto; color: var(--quiet); font-size: 13.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.say b { color: var(--text); font-weight: 600; }
+
+/* ---------- the stage ---------- */
+.show { display: grid; grid-template-rows: auto auto minmax(74px, 108px) auto auto; align-content: center; gap: 14px; min-width: 0; min-height: 0; }
+.stage-wrap { display: grid; justify-items: center; min-width: 0; }
+.stage { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc((100dvh - 352px) * 16 / 9)); border-radius: 20px; overflow: hidden; background: #07080f; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 40px 90px -30px color-mix(in oklab, var(--glow) 70%, #000), 0 0 calc(60px + var(--beat) * 60px) -20px color-mix(in oklab, var(--glow) 60%, transparent); }
+#film { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.play { position: absolute; left: 16px; top: 16px; width: 64px; height: 64px; border-radius: 50%; background: rgba(15, 10, 18, .55); backdrop-filter: blur(6px); transition: transform 140ms var(--ease); }
+.play:active { transform: scale(.95); }
+.play svg { width: 100%; height: 100%; display: block; }
+.ring-bg { fill: none; stroke: rgba(255, 255, 255, .22); stroke-width: 3; }
+.ring { fill: none; stroke: var(--focus); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0 100; transform: rotate(-90deg); transform-origin: 32px 32px; }
+.play path { fill: #fff; } .ico-pause { display: none; }
+.playing .ico-play { display: none; } .playing .ico-pause { display: block; }
+.clock { position: absolute; left: 92px; top: 41px; font: 600 14px/1 "Figtree"; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 8px #000; pointer-events: none; }
+.clock i { font-style: normal; opacity: .65; }
+.song { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; gap: 8px; max-width: 46%; padding: 8px 13px; border-radius: 999px; font-size: 13px; color: #fff; background: rgba(15, 10, 18, .5); backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); transition: transform 140ms var(--ease), background 200ms; }
+.song:hover { background: rgba(15, 10, 18, .72); } .song:active { transform: scale(.95); }
+.song span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song .note { color: var(--lilac); font-size: 15px; } .song.has .note { color: var(--focus); }
+.drop { position: absolute; inset: 0; display: none; place-items: center; font: italic 500 30px "Fraunces"; background: rgba(21, 15, 23, .78); box-shadow: inset 0 0 0 3px var(--focus); border-radius: 20px; }
+.dragging .drop { display: grid; }
+
+/* ---------- the scene strip: the film laid out in time ---------- */
+.strip { position: relative; display: flex; gap: 6px; min-width: 0; user-select: none; touch-action: none; cursor: ew-resize; }
+.scene { position: relative; min-width: 96px; border-radius: 13px; padding: 9px 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--c) 34%, #1c1420), color-mix(in oklab, var(--c) 12%, #17101b)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 40%, transparent); transition: filter 200ms; }
+.scene.now { filter: brightness(1.25) saturate(1.1); }
+.scene .names { display: flex; gap: 6px; min-width: 0; white-space: nowrap; }
+.scene button { font-size: 12.5px; padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .28); cursor: pointer; transition: transform 140ms var(--ease), background 200ms; overflow: hidden; text-overflow: ellipsis; }
+.scene button.place { font-weight: 700; flex: 0 1 auto; }
+.scene button.light { color: rgba(255, 255, 255, .82); flex: 0 2 auto; }
+.scene button:hover { background: rgba(0, 0, 0, .5); } .scene button:active { transform: scale(.93); }
+.ticks { position: relative; height: 12px; }
+.ticks i { position: absolute; top: 2px; height: 8px; border-radius: 4px; background: var(--c); opacity: .95; min-width: 3px; }
+.ticks i.silent { background: none; box-shadow: inset 0 0 0 1.5px var(--c); }
+.head { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--focus); box-shadow: 0 0 14px var(--focus); pointer-events: none; }
+
+/* ---------- the rail: who speaks, and the one big button ---------- */
+.rail { display: flex; align-items: stretch; gap: 14px; min-width: 0; }
+.cast { flex: 1; min-width: 0; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.who-card { flex: none; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 10px; padding: 8px 14px 8px 8px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)), rgba(27, 19, 32, .7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.face { width: 54px; height: 54px; border-radius: 50%; overflow: hidden; background: color-mix(in oklab, var(--c) 30%, #1b1320); box-shadow: 0 0 0 2px var(--c); transition: transform 140ms var(--ease); grid-row: span 2; display: grid; place-items: center; }
+.face:hover { transform: scale(1.06); } .face:active { transform: scale(.94); }
+.face svg { width: 100%; height: 100%; display: block; }
+.face.tell { font: italic 600 26px "Fraunces"; color: var(--c); cursor: default; }
+.who-card .nm { font-weight: 700; font-size: 14px; line-height: 1.1; white-space: nowrap; }
+.who-card .nm small { font-weight: 500; color: var(--quiet); margin-left: 4px; }
+.pill { justify-self: start; margin-top: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; color: var(--text); background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); white-space: nowrap; transition: transform 140ms var(--ease), background 200ms; }
+.pill:hover { background: rgba(255, 255, 255, .15); } .pill:active { transform: scale(.94); }
+.pill.none { color: var(--quiet); }
+.pills { display: flex; gap: 6px; }
+
+.go-wrap { flex: none; display: flex; }
+.go { position: relative; min-width: 240px; height: 74px; padding: 0 26px; border-radius: 20px; overflow: hidden; text-align: left; color: #1a1016;
+  background: linear-gradient(135deg, #fff, color-mix(in oklab, var(--glow) 42%, #fff)); box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--glow) 80%, #000); transition: transform 140ms var(--ease), opacity 200ms, filter 200ms; }
+.go:active { transform: scale(.96); }
+.go[disabled] { cursor: default; filter: saturate(.3); opacity: .55; }
+.go .fill { position: absolute; inset: 0; width: 0%; background: linear-gradient(90deg, var(--focus), #ffd08a); transition: width 300ms linear; }
+.go.busy { background: var(--raised2); color: var(--text); cursor: progress; } .go.busy .go-text { mix-blend-mode: normal; }
+.go.busy .fill { opacity: .85; }
+.go-text { position: relative; display: grid; gap: 3px; }
+.go-text b { font: 600 22px/1 "Fraunces"; letter-spacing: -.01em; }
+.go-text small { font-size: 12.5px; opacity: .8; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
+.go.done { background: linear-gradient(135deg, var(--focus), #ffd08a); }
+
+/* ---------- other window shapes ---------- */
+@media (max-width: 980px) {
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100dvh; grid-template-columns: 1fr; }
+  .show { order: -1; grid-template-rows: auto auto 74px auto auto; }
+  .stage { width: 100%; }
+  .diary { min-height: 70dvh; }
+  .rail { flex-wrap: wrap; } .go { width: 100%; }
+}
+@media (max-height: 640px) and (min-width: 981px) { .app { padding: 12px; gap: 12px; } .show { grid-template-rows: auto auto 58px auto auto; } .zone-label span { display: none; } .stage { width: min(100%, calc((100dvh - 290px) * 16 / 9)); } .go { height: 62px; } .face { width: 44px; height: 44px; } .title { margin: 8px 2px 6px; font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } .heart { transform: none; } .reel-film { animation: none; } }
+
+/* ---------- upgrades: Shorts, a new take, deleting, things in hands ---------- */
+.ln.hold { color: var(--quiet); }
+.stage { view-transition-name: stage; }
+.shape { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: flex-end; gap: 7px; padding: 9px 11px; border-radius: 14px; background: rgba(15, 10, 18, .55); backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); transition: transform 140ms var(--ease), background 200ms; }
+.shape:hover { background: rgba(15, 10, 18, .78); } .shape:active { transform: scale(.93); }
+.shape i { display: block; border-radius: 3px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55); transition: background 200ms, box-shadow 200ms; }
+.shape .wide { width: 26px; height: 15px; } .shape .tallr { width: 12px; height: 21px; }
+.shape:not(.tall) .wide, .shape.tall .tallr { background: var(--focus); box-shadow: 0 0 12px color-mix(in oklab, var(--focus) 60%, transparent); }
+
+.show.tall { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(74px, 112px) minmax(0, 1fr); align-content: stretch; column-gap: 18px; }
+.show.tall .stage-wrap { grid-row: 1 / 3; align-self: center; }
+.show.tall .stage { aspect-ratio: 9 / 16; width: auto; height: min(calc(100dvh - 44px), 62vw); }
+.show.tall .rail { flex-direction: column; justify-content: space-between; min-height: 0; }
+.show.tall .cast { flex: 0 1 auto; flex-wrap: wrap; align-content: flex-start; overflow-y: auto; }
+.show.tall .go { width: 100%; min-width: 0; }
+.show.tall .clock { left: 20px; top: 92px; }
+
+.retake { position: absolute; right: 12px; padding: 5px 12px; border-radius: 999px; font: 600 12.5px/1.2 "Figtree"; color: #1a1016; background: var(--focus); box-shadow: 0 6px 18px -6px var(--focus); transition: transform 140ms var(--ease); }
+.retake[hidden] { display: none; }
+.retake:hover { transform: scale(1.05); } .retake:active { transform: scale(.94); }
+
+.pages button { display: flex; align-items: center; gap: 8px; } .pages button > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.pages .bin { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: -4px -6px -4px 0; border-radius: 50%; color: #6b5a66; touch-action: none; }
+.pages .bin svg { width: 15px; height: 15px; position: relative; }
+.pages .bin::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--rose); transform: scale(0); transition: transform 150ms var(--ease); }
+.pages .bin:hover { color: #1a1016; }
+.pages button.going .bin { color: #fff; } .pages button.going .bin::before { transform: scale(1); transition: transform 950ms linear; }
+.pages button.going { background: color-mix(in oklab, var(--rose) 30%, var(--text)); }
+
+@media (max-width: 980px) {
+  .show.tall { grid-template-columns: 1fr; grid-template-rows: auto 74px auto; }
+  .show.tall .stage-wrap { grid-row: auto; } .show.tall .stage { height: auto; width: min(100%, 400px); }
+  .show.tall .rail { flex-direction: row; flex-wrap: wrap; }
+}
+
+/* ---------- the picker: every place or thing as small pictures, opened from the control it changes ---------- */
+.picker { position: fixed; z-index: 30; width: min(720px, calc(100vw - 24px)); max-height: min(70dvh, 640px); display: flex; flex-direction: column; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02)), rgba(24, 17, 29, .96); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 40px 80px -20px rgba(0, 0, 0, .85);
+  animation: pickerIn 180ms var(--ease); }
+@keyframes pickerIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.picker-top { display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 10px; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.picker-search { width: 100%; padding: 11px 14px; border-radius: 13px; border: 0; outline: none; font: 15px "Figtree", "Anek Devanagari", sans-serif; color: var(--text); background: rgba(0, 0, 0, .32); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.picker-search:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.picker-who { display: flex; gap: 6px; flex-wrap: wrap; }
+.picker-who button { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--c); background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 45%, transparent); transition: transform 140ms var(--ease); }
+.picker-who button.on { color: #1a1016; background: var(--c); } .picker-who button:active { transform: scale(.94); }
+.picker-list { overflow-y: auto; padding: 4px 14px 14px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.picker-list h3 { margin: 14px 2px 8px; font: 600 12px/1 "Figtree"; letter-spacing: .14em; text-transform: uppercase; color: var(--quiet); }
+.tiles { display: grid; gap: 8px; } .tiles.places { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .tiles.things { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.tile { position: relative; } .tile-pick { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 14px; text-align: left; background: rgba(255, 255, 255, .04); transition: transform 140ms var(--ease), background 200ms; }
+.tile-pick:hover { background: rgba(255, 255, 255, .1); } .tile-pick:active { transform: scale(.96); } .tile-pick:focus-visible { outline: 2px solid var(--focus); }
+.tile .pic { display: block; border-radius: 10px; overflow: hidden; background: rgba(0, 0, 0, .25); }
+.places .pic { aspect-ratio: 16 / 9; } .things .pic { aspect-ratio: 1; background: rgba(255, 255, 255, .85); }
+.tile .pic img { width: 100%; height: 100%; object-fit: cover; display: block; } .things .pic img { object-fit: contain; padding: 6px; box-sizing: border-box; }
+.tile .pic i { display: block; width: 100%; height: 100%; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .08) 50%, transparent 70%) 0 0 / 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.tile .nm { font-size: 12.5px; font-weight: 600; padding: 0 2px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .bin { position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: rgba(20, 12, 24, .7); cursor: pointer; touch-action: none; }
+.tile .bin svg { width: 15px; height: 15px; position: relative; } .tile .bin::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--rose); transform: scale(0); transition: transform 150ms var(--ease); }
+.tile.going .bin::before { transform: scale(1); transition: transform 950ms linear; }
+.tile.add { margin-top: 14px; width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; color: var(--text); background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .12); font-weight: 600; font-size: 14px; transition: background 200ms, transform 140ms var(--ease); }
+.tile.add:hover { background: rgba(255, 255, 255, .09); } .tile.add:active { transform: scale(.98); } .tile.add .plus { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--focus); color: #1a1016; font-size: 22px; }
+.picker-none { color: var(--quiet); margin: 14px 2px 0; }
+.picker-add { display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow-y: auto; }
+.picker-add img { border-radius: 14px; max-height: 220px; object-fit: contain; background: rgba(0, 0, 0, .3); } .picker-add img.square { max-width: 200px; background: rgba(255, 255, 255, .85); }
+.picker-add label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--quiet); }
+.picker-add label input { padding: 11px 14px; border-radius: 12px; border: 0; outline: none; font: 15px "Figtree", sans-serif; color: var(--text); background: rgba(0, 0, 0, .32); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.picker-add label input:focus { box-shadow: inset 0 0 0 2px var(--focus); }
+.picker-add .hint { margin: 0; font-size: 13px; color: var(--quiet); } .picker-add .hint b { color: var(--lilac); font-weight: 600; }
+.picker-add .err { margin: 0; color: var(--rose); font-size: 13px; }
+.seg { display: flex; gap: 6px; } .seg button { flex: 1; padding: 9px; border-radius: 11px; font-size: 13px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); } .seg button.on { color: #1a1016; background: var(--text); }
+.picker-add .row { display: flex; justify-content: flex-end; gap: 8px; }
+.picker-add .save { padding: 10px 18px; border-radius: 12px; font-weight: 700; color: #1a1016; background: var(--focus); transition: transform 140ms var(--ease); } .picker-add .save:active { transform: scale(.95); } .picker-add .save[disabled] { opacity: .5; }
+
+/* the word book: tiles are the lines they write */
+.tiles.words { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.tile-pick, .word { cursor: pointer; }
+.word { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; border-radius: 12px; text-align: left; background: rgba(255, 255, 255, .04); transition: transform 140ms var(--ease), background 200ms, box-shadow 200ms; }
+.word:hover { background: rgba(255, 255, 255, .1); } .word:active { transform: scale(.96); } .word:focus-visible { outline: 2px solid var(--focus); }
+.word .nm { font-size: 13.5px; font-weight: 650; } .word .says { font-size: 11.5px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.word.on { box-shadow: inset 0 0 0 1.5px var(--focus); background: color-mix(in oklab, var(--focus) 14%, transparent); } .word.on .says { opacity: .9; color: var(--focus); }
+
+/* the cast picker: people standing in a row, kids smaller */
+.tiles.people { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.person { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 9px; border-radius: 14px; background: rgba(255, 255, 255, .04); cursor: pointer; transition: transform 140ms var(--ease), background 200ms; }
+.person:hover { background: rgba(255, 255, 255, .1); } .person:active { transform: scale(.95); } .person:focus-visible { outline: 2px solid var(--focus); }
+.person .pic { width: 64px; height: 96px; display: block; } .person .pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.person .pic i { display: block; width: 100%; height: 100%; border-radius: 10px; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .08) 50%, transparent 70%) 0 0 / 200% 100%; animation: shimmer 1.2s linear infinite; }
+.person .nm { font-size: 12.5px; font-weight: 650; text-align: center; } .person .says { font-size: 11px; opacity: .6; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.person.here .says { color: var(--focus); opacity: .9; }
+
+/* suggestions under the caret, as in a code editor */
+.suggest { position: absolute; z-index: 30; width: 320px; border-radius: 14px; background: color-mix(in oklab, var(--raised2) 94%, transparent); backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 0 0 1px var(--line); overflow: hidden; animation: sg-in 120ms var(--ease); }
+@keyframes sg-in { from { opacity: 0; transform: translateY(-4px); } }
+.suggest-list { max-height: 260px; overflow-y: auto; padding: 5px; scrollbar-width: thin; }
+.sg { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 7px 10px; border-radius: 9px; text-align: left; cursor: pointer; }
+.sg .lb { flex: 1; min-width: 0; font: 500 14.5px/1.2 "Figtree", "Anek Devanagari", sans-serif; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg .lb b { color: var(--focus); font-weight: 750; }
+.sg .hn { flex: none; max-width: 46%; font-size: 11.5px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg.on { background: color-mix(in oklab, var(--focus) 18%, transparent); box-shadow: inset 2px 0 0 var(--focus); }
+.sg::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 2px; align-self: center; background: var(--k, var(--lilac)); }
+.sg.place, .sg.air { --k: #63b7a6; } .sg.thing, .sg.wear, .sg.hand { --k: #f2c14e; } .sg.act { --k: var(--rose); } .sg.feel { --k: #ff8fa3; } .sg.person, .sg.type { --k: var(--lilac); } .sg.camera, .sg.cast, .sg.line, .sg.holds, .sg.wears, .sg.feels { --k: var(--quiet); }
+.suggest-keys { margin: 0; padding: 6px 12px 8px; font-size: 11px; color: var(--quiet); border-top: 1px solid var(--line); }
+.suggest-keys kbd { font: 600 10.5px/1 "Figtree"; padding: 2px 5px; border-radius: 4px; background: rgba(255, 255, 255, .08); color: var(--text); }
+
+/* the example: a read-only page laid over the writing page */
+.title-row { display: flex; align-items: center; gap: 12px; } .title-row .title { flex: 1; min-width: 0; }
+.ex-open { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 12px 7px 10px; border-radius: 999px; font: 600 13px/1 "Figtree"; color: var(--quiet); background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--line); transition: color 160ms, background 160ms, transform 140ms var(--ease); }
+.ex-open svg { width: 16px; height: 16px; } .ex-open:hover { color: var(--text); } .ex-open:active { transform: scale(.95); }
+.ex-open.on { color: #1a1016; background: var(--focus); box-shadow: none; }
+.example { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: #120c14; isolation: isolate; animation: sg-in 160ms var(--ease); }
+.ex-head { display: flex; align-items: baseline; gap: 10px; padding: 12px 18px 8px; border-bottom: 1px solid var(--line); }
+.ex-head b { font: 700 13px/1 "Figtree"; letter-spacing: .12em; text-transform: uppercase; color: var(--focus); } .ex-head span { font-size: 12.5px; color: var(--quiet); }
+.ex-body { flex: 1; overflow-y: auto; padding: 8px 18px 12px; user-select: text; scrollbar-width: thin; }
+.ex-row { display: block; min-height: 30px; font: 400 16px/30px "Anek Devanagari", "Figtree", sans-serif; color: var(--text); }
+.ex-line { display: block; } .ex-note { display: block; margin: -3px 0 6px; font: 500 12px/1.35 "Figtree"; color: var(--quiet); }
+.ex-note::before { content: "↑ "; color: var(--focus); }
+.ex-row.h1 .ex-line { color: var(--rose); } .ex-row.cast .ex-line { color: var(--lilac); } .ex-row.card .ex-line { color: var(--focus); } .ex-row.cam .ex-line, .ex-row.tell .ex-line { color: color-mix(in oklab, var(--text) 80%, var(--quiet)); }
+.ex-row .who { color: var(--lilac); font-weight: 600; } .ex-row .fx { color: #7fd6c2; } .ex-row .cap { color: var(--quiet); }
+.ex-row .tagpill { border-radius: 9px; padding: 3px 4px; background: color-mix(in oklab, #63b7a6 26%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, #63b7a6 50%, transparent); }
+.ex-foot { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.ex-use { padding: 9px 16px; border-radius: 999px; font: 700 13.5px/1 "Figtree"; color: #1a1016; background: var(--focus); transition: transform 140ms var(--ease); } .ex-use:active { transform: scale(.96); }
+.page:has(.example) > .paper, .page:has(.example) > .gutter, .page:has(.example) > #text, .page:has(.example) > .retake { visibility: hidden; }
+
+/* ===== the redesign: the script reads itself back ===== */
+.diary-head { gap: 10px; }
+.stories { position: relative; margin-left: auto; min-width: 0; }
+.story-chip { display: flex; align-items: center; gap: 8px; max-width: 280px; padding: 7px 10px 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); color: var(--text); transition: transform 140ms var(--ease), background 200ms; }
+.story-chip:hover { background: rgba(255, 255, 255, .1); } .story-chip:active { transform: scale(.96); } .story-chip.on { box-shadow: inset 0 0 0 1.5px var(--focus); }
+.story-chip svg { width: 12px; height: 12px; flex: none; color: var(--quiet); }
+.sc-label { font: 600 10.5px/1 "Figtree"; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); }
+.sc-name { font: 600 13.5px/1.2 "Figtree"; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sc-count { flex: none; min-width: 20px; padding: 2px 6px; border-radius: 999px; font: 700 11px/1.3 "Figtree"; text-align: center; color: #1a1016; background: var(--lilac); }
+.story-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 300px; max-height: 60dvh; display: flex; flex-direction: column; border-radius: 18px; padding: 8px;
+  background: color-mix(in oklab, var(--raised2) 96%, transparent); box-shadow: 0 22px 50px rgba(0, 0, 0, .5), inset 0 0 0 1px var(--line); animation: sg-in 140ms var(--ease); }
+.sl-new { display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-radius: 12px; font: 600 14px/1 "Figtree"; color: var(--rose); } .sl-new b { font-size: 18px; } .sl-new:hover { background: rgba(255, 79, 123, .1); }
+.sl-rows { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; padding-top: 4px; border-top: 1px solid var(--line); margin-top: 4px; scrollbar-width: thin; }
+.sl-row, .sl-rows > .on { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 12px; text-align: left; font-size: 14px; color: var(--text); }
+.sl-row:hover { background: rgba(255, 255, 255, .07); } .sl-rows > .on { background: rgba(255, 255, 255, .1); box-shadow: inset 2px 0 0 var(--focus); }
+.sl-row span, .sl-rows > .on > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guide-link { display: flex; align-items: center; gap: 6px; padding: 7px 12px 7px 10px; border-radius: 999px; font: 600 13px/1 "Figtree"; color: var(--quiet); text-decoration: none; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px var(--line); transition: color 160ms, transform 140ms var(--ease); }
+.guide-link svg { width: 16px; height: 16px; } .guide-link:hover { color: var(--text); } .guide-link:active { transform: scale(.95); }
+
+/* every line's kind, in the margin */
+.gutter .badge { position: absolute; left: 9px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; pointer-events: auto; color: var(--c); background: color-mix(in oklab, var(--c) 14%, transparent); transition: transform 140ms var(--ease), background 200ms; }
+.gutter .badge svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.gutter button.badge:hover { transform: scale(1.18); background: color-mix(in oklab, var(--c) 28%, transparent); } .gutter button.badge:active { transform: scale(.92); }
+.gutter .badge.voiced { background: var(--c); color: #1a1016; }
+.gutter .badge.now { background: var(--focus); color: #1a1016; box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 40%, transparent), 0 0 18px var(--focus); }
+.gutter .badge.k-act svg, .gutter .badge.k-act.voiced svg { fill: currentColor; stroke: none; }
+.gutter .badge.k-lost { animation: nudge 2.4s var(--ease) infinite; } @keyframes nudge { 0%, 80%, 100% { transform: none; } 86% { transform: rotate(-8deg); } 93% { transform: rotate(8deg); } }
+.ln.lostln { text-decoration: underline wavy color-mix(in oklab, #ffb347 70%, transparent); text-underline-offset: 6px; }
+.ln.castln { color: var(--lilac); } .ln.cardln { color: var(--focus); } .ln.camln { color: color-mix(in oklab, var(--text) 70%, var(--quiet)); font-style: italic; }
+
+/* the + at the line you are on, and what it offers */
+.add-at { position: absolute; right: 18px; z-index: 6; display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px 0 7px; border-radius: 999px; font: 600 12.5px/1 "Figtree"; color: #1a1016; background: var(--lilac);
+  box-shadow: 0 6px 16px -6px var(--lilac); opacity: .92; transition: transform 140ms var(--ease), top 160ms var(--ease), opacity 160ms; }
+.add-at svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; } .add-at:hover { opacity: 1; transform: scale(1.06); } .add-at:active { transform: scale(.94); }
+.add-menu { position: absolute; left: 46px; right: 14px; z-index: 30; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 10px; border-radius: 18px;
+  background: color-mix(in oklab, var(--raised2) 97%, transparent); box-shadow: 0 22px 50px rgba(0, 0, 0, .5), inset 0 0 0 1px var(--line); animation: sg-in 140ms var(--ease); }
+.add-tile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; row-gap: 3px; align-items: center; padding: 11px 12px; border-radius: 13px; text-align: left; background: rgba(255, 255, 255, .04); transition: transform 140ms var(--ease), background 200ms; }
+.add-tile:hover { background: rgba(255, 255, 255, .1); } .add-tile:active { transform: scale(.96); } .add-tile:focus-visible { outline: 2px solid var(--focus); }
+.add-tile svg { grid-row: span 2; width: 26px; height: 26px; padding: 5px; border-radius: 9px; fill: none; stroke: var(--k); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; background: color-mix(in oklab, var(--k) 16%, transparent); }
+.add-tile.k-act svg { fill: var(--k); stroke: none; }
+.add-tile b { font: 650 13.5px/1.1 "Figtree"; color: var(--text); } .add-tile code { font: 500 11.5px/1.2 "Figtree"; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.add-tile.k-place { --k: #63b7a6; } .add-tile.k-say { --k: var(--rose); } .add-tile.k-act { --k: #ffb347; } .add-tile.k-text { --k: #f2c14e; } .add-tile.k-cast { --k: var(--lilac); }
+.hint { margin: 0; font-size: 12.5px; color: var(--quiet); } .hint kbd { font: 700 11px/1 "Figtree"; padding: 2px 6px; border-radius: 5px; background: rgba(255, 255, 255, .08); color: var(--text); }
+
+/* the three steps, on the main button */
+.go { height: 88px; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+.steps { position: relative; display: flex; gap: 6px; }
+.steps i { font: 700 10.5px/1 "Figtree"; font-style: normal; letter-spacing: .04em; padding: 3px 7px; border-radius: 999px; background: rgba(26, 16, 22, .1); color: rgba(26, 16, 22, .55); white-space: nowrap; }
+.steps i.now { background: #1a1016; color: #fff; } .steps i.did { background: rgba(26, 16, 22, .18); color: #1a1016; }
+.go.busy .steps i { background: rgba(255, 255, 255, .1); color: var(--quiet); } .go.busy .steps i.now { background: var(--focus); color: #1a1016; }
+
+/* plain labels over the film's parts */
+.zone-label { display: flex; align-items: baseline; gap: 8px; margin: 0 2px -6px; font: 650 11px/1 "Figtree"; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); }
+.zone-label span { font: 500 12px/1 "Figtree"; letter-spacing: 0; text-transform: none; opacity: .8; }
+/* menus over the writing page sit on their own layer, solid, so the story's text never shows through */
+.add-menu, .suggest, .story-list, .picker { background: #241a2b; transform: translateZ(0); will-change: transform; }
+/* the header gives way gracefully as the writing panel narrows */
+.diary { container-type: inline-size; }
+.stories { flex: 0 1 auto; min-width: 0; } .story-chip { max-width: 100%; }
+@container (max-width: 520px) { .sc-label { display: none; } .guide-link span { display: none; } .guide-link { padding: 7px 9px; } .brand span { display: none; } }
+@container (max-width: 400px) { .ex-open { padding: 7px 9px; font-size: 0; gap: 0; } .ex-open svg { width: 18px; height: 18px; } }
+
+/* every story in the list, each with its own bin (held to delete) */
+.sl-row { display: flex; align-items: center; gap: 4px; padding: 0; border-radius: 12px; position: relative; overflow: hidden; }
+.sl-row .sl-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; text-align: left; font-size: 14px; color: var(--text); border-radius: 12px; }
+.sl-row .sl-open span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sl-row .sl-open em { font: 600 10.5px/1 "Figtree"; font-style: normal; color: var(--focus); letter-spacing: .06em; text-transform: uppercase; }
+.sl-row:hover { background: rgba(255, 255, 255, .06); } .sl-row.on { background: rgba(255, 255, 255, .09); box-shadow: inset 2px 0 0 var(--focus); }
+.sl-row .bin { flex: none; display: flex; align-items: center; gap: 4px; margin-right: 6px; padding: 6px 8px; border-radius: 9px; color: var(--quiet); cursor: pointer; position: relative; overflow: hidden; touch-action: none; }
+.sl-row .bin svg { width: 16px; height: 16px; position: relative; } .sl-row .bin i { font: 600 10.5px/1 "Figtree"; font-style: normal; position: relative; }
+.sl-row .bin::before { content: ""; position: absolute; inset: 0; background: var(--rose); transform: scaleX(0); transform-origin: left; transition: transform 950ms linear; }
+.sl-row .bin:hover { color: var(--text); background: rgba(255, 79, 123, .12); } .sl-row.going .bin { color: #fff; } .sl-row.going .bin::before { transform: scaleX(1); }
+.sl-hint { margin: 6px 8px 2px; font-size: 11.5px; color: var(--quiet); }
+.guide-link { font: inherit; font-weight: 600; font-size: 13px; } .guide-link.on { color: #1a1016; background: var(--focus); box-shadow: none; }
+
+/* the guide: a popup over the whole studio, the studio blurred behind it */
+.stories { position: relative; z-index: 50; }
+.gd-veil { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 3vh 2.5vw; background: rgba(12, 7, 16, .5); backdrop-filter: blur(16px) saturate(1.15); -webkit-backdrop-filter: blur(16px) saturate(1.15); animation: gd-fade 180ms var(--ease); }
+@keyframes gd-fade { from { opacity: 0; } }
+@keyframes gd-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+.gd-box { position: relative; width: min(1280px, 100%); height: min(880px, 100%); display: grid; grid-template-columns: 236px minmax(0, 1fr); border-radius: 28px; overflow: hidden;
+  background: radial-gradient(120% 80% at 0% 0%, #2a1a33 0%, #171019 55%, #120c14 100%); box-shadow: 0 40px 120px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .08); animation: gd-rise 240ms var(--ease); }
+.gd-rail { display: flex; flex-direction: column; gap: 4px; padding: 22px 14px; border-right: 1px solid rgba(255, 255, 255, .06); background: rgba(0, 0, 0, .18); overflow-y: auto; }
+.gd-brand { display: grid; gap: 2px; padding: 0 10px 16px; } .gd-brand b { font: italic 600 30px/1 "Fraunces", Georgia, serif; color: var(--text); } .gd-brand span { font-size: 12px; color: var(--quiet); }
+.gd-rail button { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 14px; font: 600 14px/1 "Figtree"; color: var(--quiet); text-align: left; transition: background 160ms, color 160ms; }
+.gd-rail button svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.gd-rail button span { flex: 1; } .gd-rail button em { font-style: normal; font-size: 11px; padding: 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, .07); }
+.gd-rail button:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+.gd-rail button.on { color: #1a1016; background: var(--focus); } .gd-rail button.on em { background: rgba(0, 0, 0, .15); }
+.gd-railtip { margin: auto 8px 0; padding-top: 14px; font-size: 12px; line-height: 1.45; color: var(--quiet); } .gd-railtip kbd { font: 700 11px/1 "Figtree"; padding: 2px 6px; border-radius: 6px; background: var(--lilac); color: #1a1016; }
+.gd-main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.gd-top { display: flex; gap: 12px; align-items: center; padding: 20px 24px 12px; }
+.gd-find { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 54px; border-radius: 16px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: box-shadow 160ms; }
+.gd-find:focus-within { box-shadow: inset 0 0 0 2px var(--focus); }
+.gd-find svg { width: 20px; height: 20px; fill: none; stroke: var(--quiet); stroke-width: 1.8; stroke-linecap: round; }
+.gd-find input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: 500 16px/1 "Figtree"; color: var(--text); }
+.gd-back { flex: none; height: 54px; padding: 0 20px; border-radius: 16px; font: 700 14px/1 "Figtree"; color: var(--text); background: rgba(255, 255, 255, .08); transition: background 160ms; } .gd-back:hover { background: rgba(255, 255, 255, .14); }
+.gd-scroll { flex: 1; overflow-y: auto; padding: 4px 24px 28px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .12) transparent; }
+.gd-about { margin: 2px 2px 14px; font-size: 14px; color: var(--quiet); }
+.gd-sec h3 { margin: 18px 2px 10px; font: 700 11.5px/1 "Figtree"; letter-spacing: .14em; text-transform: uppercase; color: var(--quiet); }
+.gd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.gd-grid.wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } .gd-grid.plain { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.gd-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 18px; background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); transition: transform 160ms var(--ease), background 160ms, box-shadow 160ms; }
+.gd-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 10px 30px rgba(0, 0, 0, .3); }
+.gd-pic { display: grid; place-items: center; height: 136px; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 70%, rgba(255, 255, 255, .08), rgba(0, 0, 0, .25)); }
+.gd-pic.place { height: auto; aspect-ratio: 16 / 9; } .gd-pic img { width: 100%; height: 100%; object-fit: contain; } .gd-pic.place img { object-fit: cover; }
+.gd-pic i { width: 100%; height: 100%; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .08) 50%, transparent 70%) 0 0 / 200% 100%; animation: shimmer 1.2s linear infinite; }
+.gd-text { display: grid; gap: 3px; min-width: 0; } .gd-text b { font: 650 15px/1.25 "Figtree"; color: var(--text); }
+.gd-text small { font-size: 12px; line-height: 1.35; color: var(--quiet); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gd-note { color: color-mix(in oklab, var(--quiet) 65%, var(--lilac)) !important; }
+.gd-foot { margin-top: auto; display: flex; gap: 8px; align-items: center; }
+.gd-foot code { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 10px; font: 500 13px/1.3 "Figtree", "Anek Devanagari", sans-serif; color: var(--lilac); background: color-mix(in oklab, var(--lilac) 12%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gd-use { flex: none; padding: 9px 16px; border-radius: 999px; font: 700 13px/1 "Figtree"; color: #1a1016; background: var(--lilac); transition: transform 140ms var(--ease), background 160ms; } .gd-use:hover { background: var(--focus); } .gd-use:active { transform: scale(.94); }
+.gd-none { margin: 30px 4px; color: var(--quiet); }
+.gd-toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; max-width: 80%; padding: 12px 16px; border-radius: 16px; background: #2b1f33; box-shadow: 0 16px 40px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .1); animation: gd-rise 200ms var(--ease); }
+.gd-toast span { font: 700 13px/1 "Figtree"; color: var(--focus); white-space: nowrap; } .gd-toast code { font: 500 13px/1.3 "Figtree"; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .gd-box { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } .gd-rail { flex-direction: row; overflow-x: auto; padding: 12px; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+  .gd-brand, .gd-railtip { display: none; } .gd-rail button { flex: none; } }
+
+/* the three steps: joined cards that light up in turn */
+.go-wrap { flex: none; display: flex; align-items: stretch; }
+.steps3 { display: flex; align-items: stretch; }
+.step-slot { display: flex; align-items: center; }
+.step-link { width: 18px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .1); flex: none; transition: background 300ms; }
+.step-link.lit { background: var(--focus); box-shadow: 0 0 10px color-mix(in oklab, var(--focus) 60%, transparent); }
+.step { position: relative; width: 186px; height: 88px; padding: 12px 14px; border-radius: 18px; overflow: hidden; display: flex; gap: 11px; align-items: center; text-align: left;
+  color: var(--text); background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); transition: transform 160ms var(--ease), background 200ms, box-shadow 200ms, opacity 200ms; }
+.step:not(:disabled):hover { transform: translateY(-2px); }
+.step:not(:disabled):active { transform: scale(.97); }
+.step-badge { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); }
+.step-badge svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.step-words { position: relative; display: grid; gap: 2px; min-width: 0; }
+.step-words em { font: 700 10px/1 "Figtree"; font-style: normal; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+.step-words b { font: 600 17px/1.1 "Fraunces"; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step-words small { font-size: 11.5px; line-height: 1.25; opacity: .78; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* the one to press now: the studio's orange, breathing softly */
+.step.now { color: #1a1016; background: linear-gradient(135deg, var(--focus), #ffd08a); box-shadow: 0 10px 30px color-mix(in oklab, var(--focus) 35%, transparent); animation: step-breathe 2.6s ease-in-out infinite; }
+.step.now .step-badge { background: rgba(26, 16, 22, .14); }
+@keyframes step-breathe { 50% { box-shadow: 0 10px 38px color-mix(in oklab, var(--focus) 55%, transparent); } }
+/* something to fix: rose, and each press goes to the next one */
+.step.fix { color: #fff; background: linear-gradient(135deg, #e0335f, #ff7a8f); animation: none; box-shadow: 0 10px 30px rgba(224, 51, 95, .35); }
+.step.fix .step-badge { background: rgba(255, 255, 255, .18); }
+/* done: quiet, with an orange tick (the finished video's card plays it) */
+.step.done { background: rgba(255, 255, 255, .06); } .step.done .step-badge { background: var(--focus); color: #1a1016; }
+.step-slot:last-child .step.done { box-shadow: inset 0 0 0 1.5px var(--focus); }   /* only the finished video is outlined: it plays */
+/* locked: dim, with a padlock and the reason in plain words */
+.step.locked { opacity: .5; cursor: not-allowed; }
+/* working: fills from the left as it goes */
+.step.busy { cursor: progress; background: rgba(255, 255, 255, .06); color: var(--text); animation: none; }
+.step-fill { position: absolute; inset: 0; width: 0%; background: linear-gradient(90deg, color-mix(in oklab, var(--focus) 55%, transparent), color-mix(in oklab, var(--focus) 25%, transparent)); transition: width 300ms linear; }
+@media (prefers-reduced-motion: reduce) { .step.now { animation: none; } }
+@media (max-width: 1280px) { .step { width: 168px; padding: 10px 12px; gap: 9px; } .step-badge { width: 32px; height: 32px; } .step-words b { font-size: 15px; } .step-link { width: 10px; } }
+@media (max-width: 980px) { .steps3 { width: 100%; } .step-slot { flex: 1; } .step { width: 100%; } }
+.updated-note { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 200; padding: 12px 18px; border-radius: 14px; font: 700 14px/1 "Figtree"; color: #1a1016; background: var(--focus); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); animation: gd-rise 200ms var(--ease); }
+
