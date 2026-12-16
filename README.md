@@ -101,3 +101,17 @@ One idea per line. These are all the kinds of line there are:
 Each line gets a small badge in the diary margin that says what kind of line it is. An orange **?** means Scriptly didn't understand it yet, and suggestions appear as you type. Press **Example** to see a whole story written this way, with a note on every line.
 
 <img src="docs/example.png" alt="The Example story Pehli Baarish in the diary, every line with a small note under it saying what it does: the title, who is who, a place with its light and weather, a spoken line, a feeling, the camera, a card between scenes" />
+
+## The film
+
+The stage plays the film as you write: no render, no waiting. People walk to their places, turn to whoever they are talking to, hold what the story says they hold, and show how they feel. Captions follow the voice, and the scene strip underneath lets you tap or drag to any moment.
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/film/busstop.png" alt="Aman alone at a rainy bus stop in the evening" /><br /><b>[bus stop, rain, evening]</b><br />Rain, wet hair, puddles and the city behind.</td>
+    <td width="33%"><img src="docs/film/cafe.png" alt="Riya laughing at Aman in a café, with a speech bubble saying ha! and the caption Tum phir chhatri bhool aaye?" /><br /><b>[cafe]</b><br />A laugh shows as a bubble; the line becomes the caption.</td>
+    <td width="33%"><img src="docs/film/terrace.png" alt="Aman alone on a terrace at night under the moon, with washing on a line" /><br /><b>[terrace, night]</b><br />The same person, a new place and a new light.</td>
+  </tr>
+</table>
+
+Scriptly also reads between the lines. When the telling says someone arrives, they walk in. When a scene only has someone texting, they stay somewhere else and their messages appear on a phone. Things people hold are guessed from the words too, so a story about an umbrella shows one.
