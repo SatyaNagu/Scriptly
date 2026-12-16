@@ -42,3 +42,11 @@ Scriptly draws the places and the people, acts out every line, adds voices and s
 <img src="docs/home.png" alt="Scriptly: the story Kal Bhi Baarish Hogi written in the diary on the left, and the film playing on the right: Aman and Riya with a blue umbrella at a rainy bus stop, with the caption Usne bina kuch kahe, chhatri thodi si meri taraf jhuka di. The scene strip and cast sit underneath" />
 
 </div>
+
+## Demo
+
+<div align="center">
+<img src="docs/demo.gif" alt="A story playing in Scriptly: Aman waits at a rainy bus stop, Riya walks in with an umbrella, the film moves to a café and a terrace at night, the place picker opens, and the same story plays as a tall Short" />
+</div>
+
+The same clip in better quality, as a video: [docs/demo.mp4](docs/demo.mp4). Everything in it was drawn and acted by Scriptly from the story on the left.
