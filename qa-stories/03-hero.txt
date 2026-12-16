@@ -1,0 +1,40 @@
+# Hero Ki Entry
+Cast: Veer (hero), Simran (heroine), Kaalia (goon), Seth Dhanraj (rich man), Inspector (police)
+[street, night]
+Shehar ki sabse andheri gali.
+Kaalia walks in
+Simran walks in
+Simran is scared
+Kaalia: Kahan ja rahi ho, madam?
+Simran: Peeche hato!
+Kaalia laughs
+[highway, night]
+Veer wears sunglasses
+Veer rides the motorbike
+Tabhi aaya... Veer.
+[street, night]
+Veer rides the motorbike
+Veer gets off the motorbike
+Veer walks to Kaalia
+Kaalia is angry
+Veer slaps Kaalia
+Kaalia falls
+Veer: Ladkiyon ki izzat karna seekho.
+Kaalia runs away
+Simran runs to Veer
+Simran: Thank you... aap kaun ho?
+Veer smiles
+[police station, night]
+Inspector walks in
+Seth Dhanraj walks in
+Seth Dhanraj is nervous
+Inspector: Kaalia aapka aadmi tha, Seth ji!
+Seth Dhanraj sits on the chair
+Seth Dhanraj is guilty
+[terrace, night]
+Veer walks in
+Simran walks in
+Simran holds Veer's hand
+Two shot
+Simran: Ab kahin mat jaana.
+Veer kisses Simran on the cheek

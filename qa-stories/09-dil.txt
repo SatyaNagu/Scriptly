@@ -1,0 +1,38 @@
+# Gareeb Ka Dil
+Cast: Bholu (beggar), Malhotra (rich man), Chhotu (little boy), Kamla (beggar woman), Guddu (pigeon)
+[temple, morning]
+Mandir ki seedhiyon par, Bholu roz baithta tha.
+Bholu walks in
+Bholu sits on the steps
+Bholu has a bowl
+Guddu walks in
+Kamla walks in
+Kamla folds her hands
+Malhotra walks in
+Malhotra wears sunglasses
+Malhotra is proud
+Malhotra walks away
+Bholu is sad
+[street, rain]
+Chhotu walks in
+Chhotu is crying
+Bholu walks in
+Bholu: Kya hua beta? Kho gaye ho?
+Chhotu nods
+Bholu gives Chhotu a banana
+Bholu holds Chhotu's hand
+[street, rain, flashback]
+Saalon pehle, Bholu bhi aise hi akela tha.
+Bholu walks in
+Bholu is lonely
+[police station, day]
+Bholu walks in
+Chhotu walks in
+Malhotra runs in
+Malhotra hugs Chhotu
+Malhotra: Mera beta! Aapne isse bachaya?
+Malhotra touches Bholu's feet
+Bholu is surprised
+Malhotra: Aaj se aap hamare ghar rahoge.
+Bholu cries
+Kabhi kabhi sabse bada dil, sabse chhote kapdon mein hota hai.
