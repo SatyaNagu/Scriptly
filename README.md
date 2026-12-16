@@ -127,3 +127,30 @@ Don't remember what a place is called? Tap a place in the scene strip, or press 
 **Guide** opens every word Scriptly understands, more than 600, sorted into kinds of line, actions, feelings, people and animals, places, things, clothes, light and weather, and camera. Search in any words (hug, baarish, maa, elephant, saree…), and **Use** puts the line into your story where the cursor is.
 
 <img src="docs/guide.png" alt="The Guide: a search box, sections down the left such as Kinds of line, Actions, Feelings, People and animals, Places, Things, Clothes, Light and weather and Camera, and cards for each kind of line with an example and a Use button" />
+
+## Long videos and Shorts
+
+The switch in the corner of the stage turns the same story into a tall Short. The people are framed closer, the captions move up, and nothing in the story has to change. Switch back for the long 16:9 video.
+
+<img src="docs/short.png" alt="The same story as a tall Short: Aman and Riya with her blue umbrella at the bus stop, framed close in a tall stage, with the caption Usne bina kuch kahe, chhatri thodi si meri taraf jhuka di" />
+
+## Three steps to a video
+
+The one button under the stage walks you through it. Each step opens only when the one before is done, and any change to the story closes the later steps again, so a video always matches what is written.
+
+1. **Check story.** Finds the lines Scriptly can't read yet, before any voices are made.
+2. **Add voices.** Every line gets its own voice take, made by [Voice Studio](#voices) on your computer. Or **Skip voices** and make a silent film.
+3. **Make video.** Renders the film to an MP4, then **Watch video**.
+
+Every video comes with what you need to post it:
+
+| What | Where it goes |
+| --- | --- |
+| The long video | `1 Videos/Long Videos/` |
+| The Short | `1 Videos/Shorts/` |
+| A thumbnail | `2 Thumbnails/` |
+| The title, description and captions file | `3 Upload Text/` |
+
+These folders sit two levels above the Scriptly folder. Nothing is ever written over: a second render of the same story is saved as "Name (2)".
+
+Two more touches: **Add a song** lays your own music under the film, and **New take** remakes the voice for just one line.
