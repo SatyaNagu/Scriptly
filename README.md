@@ -186,7 +186,30 @@ Voices come from **Voice Studio**, a separate app that runs on your computer at 
 | --- | --- |
 | What it can show | `node tools/coverage.js`: measures the library against a fixed checklist of 368 common story needs (99% today) |
 | Different ways of saying things | `node tools/synonym-tests.js`: synonyms, tenses and typos |
-| Lines read as the wrong kind | `node tools/qa-words.cjs` |
+| Lines read as the wrong kind | `node tools/qa-words.cjs qa-stories/*.txt` |
 | How a film looks | `node tools/qa.cjs <story>`: renders labelled contact sheets of a story (the server must be running) |
 
 `qa-stories/` holds eleven test stories, from a mela and a railway station to a wedding and a trip into space.
+
+## How it is built
+
+| Part | Made with |
+| --- | --- |
+| The studio page | React 18 and TypeScript, bundled by Vite |
+| The film | SVG, drawn and animated in code inside the stage |
+| The server | Node.js, no framework: keeps stories, asks for voices, puts the video together |
+| Video frames | Headless Chrome, several at once for one film |
+| Video and sound | ffmpeg |
+| Voices | Voice Studio, running on your computer |
+| Type | Figtree, Fraunces and Anek Devanagari, bundled so it works offline |
+
+A few things worth knowing about how it works:
+
+- **A story is read, then staged.** `kit/story.js` reads every line into a title, a cast, scenes, spoken lines, actions, things and feelings, with synonyms, tenses and typos forgiven. `kit/film.js` is the director: it turns that into a film plan of who stands where, who walks, who turns to whom, and what the camera does, line by line.
+- **Every picture is code.** The 110 places, 189 things and every person are drawn from shapes in `kit/`, so they share one look and can be posed, turned and dressed. People have elbows, a turning face and a back view.
+- **People move with purpose.** Each line gives a person a spot, near someone or at a place in the scene, and they walk there at walking pace between lines. Someone who sits or kneels stays put.
+- **The preview is the film.** The stage in the studio and the exported video run the same film plan, so what you see is what you get. The preview follows the audio clock, so voices and lips stay together.
+- **One voice take per line.** Each line is voiced on its own, so timing comes from the takes themselves and needs no guessing.
+- **Hinglish becomes Devanagari** for the voices, using a word list and rules built from real scripts (`tools/hinglish-*`), while captions stay in the way you wrote them.
+- **The steps protect the video.** A passed check is remembered for the exact text of the story, and any edit closes the voice and video steps again. If the engine changes while a page is open, the server refuses to render with the old one.
+- **It stays on your computer.** Stories, voices, songs and your own pictures live in local folders; nothing is sent anywhere except to Voice Studio on the same machine.
