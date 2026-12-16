@@ -115,3 +115,15 @@ The stage plays the film as you write: no render, no waiting. People walk to the
 </table>
 
 Scriptly also reads between the lines. When the telling says someone arrives, they walk in. When a scene only has someone texting, they stay somewhere else and their messages appear on a phone. Things people hold are guessed from the words too, so a story about an umbrella shows one.
+
+### Pick from pictures
+
+Don't remember what a place is called? Tap a place in the scene strip, or press **+** (or `/`) in the diary, and pick from pictures: places, things, people with their feelings and outfits, light and weather, cards and camera moves. The picker writes the line for you.
+
+<img src="docs/places.png" alt="The place picker open over the studio: a search box and picture cards for places at home, such as Terrace, Home, Kitchen, Bedroom, Dining room, Hostel room, Balcony and Bathroom, then places for study and work" />
+
+### The guide
+
+**Guide** opens every word Scriptly understands, more than 600, sorted into kinds of line, actions, feelings, people and animals, places, things, clothes, light and weather, and camera. Search in any words (hug, baarish, maa, elephant, saree…), and **Use** puts the line into your story where the cursor is.
+
+<img src="docs/guide.png" alt="The Guide: a search box, sections down the left such as Kinds of line, Actions, Feelings, People and animals, Places, Things, Clothes, Light and weather and Camera, and cards for each kind of line with an example and a Use button" />
