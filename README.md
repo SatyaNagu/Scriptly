@@ -73,3 +73,31 @@ Everything runs on your own computer, for free. Your stories, voices and films n
 - **A guide inside the app** with every word it understands, over 600, each with a **Use** button that writes the line for you.
 - **Your own pictures** can become places and things.
 - **It forgives you.** Every word has its synonyms and common typos: house is home, sat is sits.
+
+## Writing a story
+
+One idea per line. These are all the kinds of line there are:
+
+| Write | What happens |
+| --- | --- |
+| `# Pehli Baarish` | The title |
+| `Cast: Riya (girl), Aman (boy), Maa (mother)` | Who is who: sets faces, clothes and voices |
+| `[bus stop, rain, evening]` | A place, with its light and weather. A new place starts a new scene |
+| `Us shaam baarish bahut tez thi.` | No name: the storyteller says it |
+| `Riya walks in` | What someone does: one action per line |
+| `Riya has an umbrella in her right hand` | Something in a hand, left or right |
+| `Aman: Excuse me... thodi si jagah milegi?` | A name and a colon: a spoken line |
+| `Riya smiles` | A feeling shows on the face |
+| `Riya: [laughter] Aa jao, chhatri badi hai.` | `[laughter]` is a sound inside the line, never shown in the captions |
+| `Close up on Aman` | The camera |
+| `Aman: Main Aman. \| I am Aman.` | After `\|`: your own caption |
+| `== Ek saal baad ==` | A card between scenes |
+| `Aman (text): Kal milte hain?` | A text message, shown on a phone |
+| `[park, day, petals]` | Petals, snow, fireworks… fall in the air |
+| `Riya and Aman walk in` | Two people at once |
+| `Aman gives Riya a rose` | Giving something to someone |
+| `Wide shot` | The whole place in view |
+
+Each line gets a small badge in the diary margin that says what kind of line it is. An orange **?** means Scriptly didn't understand it yet, and suggestions appear as you type. Press **Example** to see a whole story written this way, with a note on every line.
+
+<img src="docs/example.png" alt="The Example story Pehli Baarish in the diary, every line with a small note under it saying what it does: the title, who is who, a place with its light and weather, a spoken line, a feeling, the camera, a card between scenes" />
