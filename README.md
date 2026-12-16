@@ -130,7 +130,7 @@ Don't remember what a place is called? Tap a place in the scene strip, or press 
 
 ## Long videos and Shorts
 
-The switch in the corner of the stage turns the same story into a tall Short. The people are framed closer, the captions move up, and nothing in the story has to change. Switch back for the long 16:9 video.
+The switch in the corner of the stage turns the same story into a tall Short. The stage turns tall, the film is framed for a phone, and nothing in the story has to change. Switch back for the long 16:9 video.
 
 <img src="docs/short.png" alt="The same story as a tall Short: Aman and Riya with her blue umbrella at the bus stop, framed close in a tall stage, with the caption Usne bina kuch kahe, chhatri thodi si meri taraf jhuka di" />
 
@@ -154,3 +154,39 @@ Every video comes with what you need to post it:
 These folders sit two levels above the Scriptly folder. Nothing is ever written over: a second render of the same story is saved as "Name (2)".
 
 Two more touches: **Add a song** lays your own music under the film, and **New take** remakes the voice for just one line.
+
+## Run it yourself
+
+Scriptly runs on Windows. You need:
+
+- [Node.js](https://nodejs.org) 20 or newer
+- [Google Chrome](https://www.google.com/chrome/), installed in its usual place (it draws the video frames)
+- [ffmpeg](https://ffmpeg.org) on your PATH (it puts the frames, voices and sound together)
+
+```bash
+git clone https://github.com/SatyaNagu/Scriptly.git
+cd Scriptly/web
+npm install
+npm run build
+cd ..
+node server.mjs 4600 --open
+```
+
+Scriptly opens in your browser at `http://127.0.0.1:4600`. Keep the window that runs the server open while you use it. Your stories are kept in the `projects/` folder, which stays on your computer and is never uploaded.
+
+To work on the page itself with live reload, run `npm run dev` inside `web/` while the server is running.
+
+### Voices
+
+Voices come from **Voice Studio**, a separate app that runs on your computer at `127.0.0.1:3900`. Open it before **Add voices**. Each cast type has its own voice, and a voice can be pitched up or down per person. If Voice Studio is closed, Scriptly says so, and you can still **Skip voices** and make the film silent.
+
+### Checking it
+
+| Check | How |
+| --- | --- |
+| What it can show | `node tools/coverage.js`: measures the library against a fixed checklist of 368 common story needs (99% today) |
+| Different ways of saying things | `node tools/synonym-tests.js`: synonyms, tenses and typos |
+| Lines read as the wrong kind | `node tools/qa-words.cjs` |
+| How a film looks | `node tools/qa.cjs <story>`: renders labelled contact sheets of a story (the server must be running) |
+
+`qa-stories/` holds eleven test stories, from a mela and a railway station to a wedding and a trip into space.
