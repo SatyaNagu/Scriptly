@@ -1,0 +1,21 @@
+# Dependencies and builds
+node_modules/
+web/dist/
+
+# Your own stories, voices and films stay on your computer
+projects/
+
+# Your own pictures added from the app
+library/places/
+library/things/
+
+# Old and scratch files
+server.py
+tools/lab/
+tools/try.js
+tools/try2.js
+tools/story.before-syn.js
+tools/patch-syn.py
+
+*.log
+.DS_Store
