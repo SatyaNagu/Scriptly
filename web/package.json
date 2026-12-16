@@ -1,7 +1,18 @@
 {
-  "name": "story-studio-web",
+  "name": "scriptly-web",
   "private": true,
   "version": "1.0.0",
+  "description": "Scriptly: write a story, get a film. The studio page.",
+  "license": "MIT",
+  "author": "SatyaNagu",
+  "homepage": "https://github.com/SatyaNagu/Scriptly#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SatyaNagu/Scriptly.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SatyaNagu/Scriptly/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
