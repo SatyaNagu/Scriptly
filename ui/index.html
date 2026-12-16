@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptly</title>
+<link rel="stylesheet" href="/ui/app.css">
+</head>
+<body>
+<div class="room" aria-hidden="true"></div>
+
+<main class="app">
+  <!-- the diary: where the story is written -->
+  <section class="diary" aria-label="The story">
+    <header class="diary-head">
+      <div class="brand"><svg class="heart" viewBox="-70 -80 140 120" aria-hidden="true"><path d="M0,26 C-60,-20 -34,-74 0,-40 C34,-74 60,-20 0,26Z"/></svg><span>Scriptly</span></div>
+      <nav class="pages" id="pages" aria-label="Your stories"></nav>
+    </header>
+    <h1 class="title" id="title">Untitled</h1>
+    <div class="page">
+      <div class="paper" id="paper" aria-hidden="true"></div>
+      <textarea id="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Write the story here"></textarea>
+      <div class="gutter" id="gutter"></div>
+      <button class="retake" id="retake" type="button" hidden>&#8635; New take</button>
+    </div>
+    <footer class="diary-foot">
+      <button class="ink" id="addScene" type="button"><b>[ ]</b> New place</button>
+      <button class="ink" id="addSpeak" type="button"><b>Name:</b> Someone speaks</button>
+      <button class="ink" id="addHold" type="button"><b>has</b> Someone holds</button>
+      <p class="say" id="say"></p>
+    </footer>
+  </section>
+
+  <!-- the stage: the film, playing as it is written -->
+  <section class="show" id="show" aria-label="The film">
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <iframe id="film" src="/kit/film.html" title="The film" tabindex="-1"></iframe>
+        <button class="play" id="play" type="button" aria-label="Play">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="28"/><circle class="ring" id="ring" cx="32" cy="32" r="28" pathLength="100"/><path class="ico-play" d="M26,20 L46,32 L26,44Z"/><path class="ico-pause" d="M23,20 h7 v24 h-7z M34,20 h7 v24 h-7z"/></svg>
+        </button>
+        <div class="clock" id="clock">0:00 <i>/ 0:00</i></div>
+        <button class="song" id="song" type="button"><span class="note">♪</span><span id="songName">Add a song</span></button>
+        <input type="file" id="songFile" accept=".mp3,.wav,.m4a,.ogg,.flac" hidden>
+        <button class="shape" id="shape" type="button" aria-label="Make it a Short"><i class="wide"></i><i class="tallr"></i></button>
+        <div class="drop" id="drop">Drop the song here</div>
+      </div>
+    </div>
+
+    <div class="strip" id="strip" aria-label="Scenes"></div>
+
+    <div class="rail">
+      <div class="cast" id="cast" aria-label="Voices"></div>
+      <div class="go-wrap">
+        <button class="go" id="go" type="button"><span class="fill" id="goFill"></span><span class="go-text"><b id="goLabel">Give it a voice</b><small id="goSub"></small></span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/kit/chars.js"></script>
+<script src="/kit/story.js"></script>
+<script src="/kit/sets.js"></script>
+<script src="/kit/things.js"></script>
+<script src="/kit/places-indoor.js" onerror="this.remove()"></script>
+<script src="/kit/places-outdoor.js" onerror="this.remove()"></script>
+<script src="/kit/places-more.js" onerror="this.remove()"></script>
+<script src="/kit/places-extra.js" onerror="this.remove()"></script>
+<script src="/kit/places-plus.js" onerror="this.remove()"></script>
+<script src="/kit/things-more.js" onerror="this.remove()"></script>
+<script src="/kit/things-extra.js" onerror="this.remove()"></script>
+<script src="/kit/things-plus.js" onerror="this.remove()"></script>
+<script src="/kit/things-home.js" onerror="this.remove()"></script>
+<script src="/kit/things-animals.js" onerror="this.remove()"></script>
+<script src="/kit/hinglish.js" onerror="this.remove()"></script>
+<script src="/library/library.js" onerror="this.remove()"></script>
+<script src="/ui/app.js"></script>
+</body>
+</html>
