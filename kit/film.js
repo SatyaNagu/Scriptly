@@ -40,6 +40,8 @@ const txt = (parent, x, y, s, o) => { const e = el('text', Object.assign({ x, y,
 const HEART = 'M0,26 C-60,-20 -34,-74 0,-40 C34,-74 60,-20 0,26Z';
 const LY = {};
 for (const n of ['scenes', 'rain', 'air', 'grade', 'dip', 'card', 'title', 'end', 'thumb', 'cap']) LY[n] = el('g', {}, svg);
+// places with a roof: the rain stays outside (heard, and the storm still flashes), and nobody inside gets wet
+const INDOOR_SETS = new Set(['room', 'bedroom', 'dining', 'office', 'classroom', 'library', 'hospital', 'hostel', 'hotel', 'bank', 'police', 'bathroom', 'pooja', 'kitchen', 'living', 'study', 'corridor', 'lab', 'examhall', 'meetingroom', 'museum', 'pharmacy', 'postoffice', 'salon', 'jewellery', 'clothshop', 'giftshop', 'court', 'jail', 'lift', 'cafe', 'bakery', 'sweetshop', 'flowershop', 'icecream', 'gym', 'hall', 'house', 'home', 'flat', 'apartment', 'restaurant', 'cinema', 'party', 'wedding', 'supermarket', 'train', 'bus', 'insidecar', 'car']);
 const grainT = baseDefs.querySelector('#grainT');
 // lines of words that fit the screen: as many as needed, each about the same length
 function wrapWords(s, max, most) { const n = Math.min(most, Math.ceil(s.length / max)); if (n <= 1) return [s];
@@ -271,7 +273,7 @@ function buildScene(sc) {
     p.tears = [-1, 1].map(s => el('path', { d: 'M0,0 q7,12 0,18 q-7,-6 0,-18z', fill: '#8fd0ff', opacity: 0 }, P.face || P.head));
     // out in the rain with no umbrella: soaked, water dripping off the hair, shoulders and clothes, splashes at the feet
     // ...except whoever keeps a stall or shop: they stand under its roof
-    if ((mood.includes('rain') || mood.includes('storm')) && !look.animal && !/shop|vendor|chai|seller|stall|guard|watchman/i.test(String((d.kind || {}).role || ''))) { p.drips = el('g', { style: 'display:none' }, P.root);
+    if ((mood.includes('rain') || mood.includes('storm')) && !INDOOR_SETS.has(sc.set) && !look.animal && !/shop|vendor|chai|seller|stall|guard|watchman/i.test(String((d.kind || {}).role || ''))) { p.drips = el('g', { style: 'display:none' }, P.root);
       el('path', { d: 'M-62,-772 q30,-22 64,-14', stroke: '#fff', 'stroke-width': 7, 'stroke-linecap': 'round', fill: 'none', opacity: .35 }, p.drips);
       el('path', { d: 'M18,-790 q26,-6 46,10', stroke: '#fff', 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none', opacity: .3 }, p.drips);
       p.dripA = [[-104, -700, 110], [100, -706, 100], [-60, -760, 70], [56, -770, 80], [-124, -470, 150], [122, -476, 140], [-80, -300, 170], [78, -296, 160], [0, -548, 80], [-30, -380, 120], [34, -330, 130]].map(([x, y, len], i) => ({ e: el('path', { d: 'M0,0 q15,22 0,36 q-15,-14 0,-36z', fill: '#e4f5ff', stroke: '#4f86c0', 'stroke-width': 3, opacity: 0 }, p.drips), x, y, len, ph: i * .29 }));
@@ -849,7 +851,7 @@ window.seek = function (t) {
   for (let i = 0; i < SC.length; i++) SC[i].g.style.display = i === si ? '' : 'none';
   const S = SC[si], mood = S ? (S.sc.mood || []) : [];
   if (S) drawScene(S, Math.max(tt, S.sc.s0));
-  const wet = mood.includes('rain'); LY.rain.style.display = wet ? '' : 'none';
+  const wet = mood.includes('rain') && !(S && INDOOR_SETS.has(S.sc.set)); LY.rain.style.display = wet ? '' : 'none';
   if (wet) C.rain.forEach(d => { const y = (d.y + t * d.s) % (SH + 300) - 150, x = (d.x - (y + 150) * .16); d.e.setAttribute('d', `M${x},${y} l${-d.l * .16},${d.l}`); });
   drawAir(mood, t); LY.scenes.setAttribute('filter', mood.includes('flashback') ? 'url(#flashback)' : '');
   const texting = drawMsgs(S, t), gaming = drawGame(S, t), mapping = drawJourney(S, t);
