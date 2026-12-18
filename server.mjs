@@ -297,9 +297,12 @@ function ytTags(film) {
   return keep;
 }
 function youtubeText(old, film, short, result) {
-  const told = film.lines.filter(L => !L.who), said = film.lines.filter(L => L.who);
+  // the storyteller's closing call ("...comment mein likhiye", "...Dil Ki Diary par") is kept apart from the story itself
+  const cta = L => /कमेंट|डायरी|टैग|comment|dil ki diary|\btag\b/i.test(L.dev + ' ' + L.rom);
+  const all = film.lines.filter(L => !L.who), told = all.filter(L => !cta(L)), said = film.lines.filter(L => L.who);
   const hook = told.slice(0, 2).map(L => L.rom).join(' ') || film.title;
-  const close = (told[told.length - 1] || {}).rom || '';
+  const ask = all.filter(cta).map(L => L.rom.replace(/\s*Poori kahani dekhiye,?\s*Dil Ki Diary par\.?/i, '').trim()).filter(Boolean).pop() || '';
+  const close = short ? ask : (told.length > 2 ? told[told.length - 1].rom : '');
   const tags = ytTags(film), hash = '#' + slug(film.title).replace(/-/g, '');
   const LONG = '=================== THE VIDEO ===================', SHORT = '=============== THE TEASER SHORT ===============';
   let part;
@@ -308,7 +311,7 @@ function youtubeText(old, film, short, result) {
     const quote = said.find(L => /\?/.test(L.rom) && L.rom.length < 90) || said[0];
     part = `${LONG}\nFile: ${path.basename(result.video)} (${mmss(film.DURATION)}, 1920 x 1080)\nThumbnail: ${result.thumb ? path.basename(result.thumb) : '(none)'}\n\n`
       + `--- TITLE ---\n${film.title} | Emotional Hindi Love Story ❤️\n\n`
-      + `--- DESCRIPTION ---\n${hook}\n${quote ? '\n"' + quote.rom + '"\n' : ''}\n${close && close !== hook ? close + '\n\n' : ''}`
+      + `--- DESCRIPTION ---\n${hook}\n${quote ? '\n"' + quote.rom + '"\n' : ''}\n${close ? close + '\n\n' : ''}${ask ? ask + ' \u{1F447}\n\n' : ''}`
       + `Agar kahani dil ko chhoo gayi, toh Like karo, Share karo aur Subscribe karo Dil Ki Diary ko. ❤️\n\n⏱️ Chapters\n${chapters}\n\n`
       + `#lovestory #hindistory ${hash} #emotionalstory #hindikahani #dilkidiary\n\n`
       + `--- TAGS (paste in the Tags box) ---\n${tags.join(', ')}\n\n`
