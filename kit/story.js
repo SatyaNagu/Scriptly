@@ -664,7 +664,7 @@ const AIR = { snow: ['snow', 'snowing', 'barf', 'बर्फ़'], fog: ['fog',
 MOODS.evening.push('sunrise', 'dawn', 'golden hour'); words2(AIR, MORE_AIR); Object.assign(MOODS, AIR);
 Object.assign(MOODS, AIR);
 // the drawing engine's version: raise it when films would come out looking better, so finished films offer to be made again
-const ENGINE = '2026.12.15-classic';
+const ENGINE = '2026.12.18-classic';
 // on the move: the world slides past behind whoever rides (it happens by itself when everyone in sight rides)
 MOODS.travel = ['travel', 'travelling', 'traveling', 'journey', 'on the way', 'safar', 'road trip', 'on the road', 'raaste mein', 'rastey mein'];
 
@@ -672,7 +672,7 @@ MOODS.travel = ['travel', 'travelling', 'traveling', 'journey', 'on the way', 's
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 function moodOf(dev) {
   const m = { laugh: /\[laugh/i.test(dev), excl: /!/.test(dev), ask: /\?/.test(dev), soft: /\.\.\.|…/.test(dev) };
-  m.sad = /(रो |रोन|रोई|रोया|उदास|अकेल|दर्द|आँसू|आंसू|टूट|खो |खो गय|चुप|अधूर|दूर चल|अलविदा|मना कर)/.test(dev);
+  m.sad = /(भूल|रो |रोन|रोई|रोया|उदास|अकेल|दर्द|आँसू|आंसू|टूट|खो |खो गय|चुप|अधूर|दूर चल|अलविदा|मना कर)/.test(dev);
   m.warm = /(प्यार|दिल|मुस्कु|मुस्कान|हँस|हंस|ख़ुश|खुश|पसंद|शादी|साथ|मोहब्बत|इश्क़)/.test(dev) || m.laugh;
   // "ab hum saath nahi reh sakte": a warm word with a no in front of it is not warm at all
   if (m.warm && !m.laugh && /(नहीं|नही|मत |कभी नहीं|ख़त्म|खत्म|छोड़|अलविदा)/.test(dev)) m.warm = false;
