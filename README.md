@@ -142,16 +142,16 @@ The one button under the stage walks you through it. Each step opens only when t
 2. **Add voices.** Every line gets its own voice take, made by [Voice Studio](#voices) on your computer. Or **Skip voices** and make a silent film.
 3. **Make video.** Renders the film to an MP4, then **Watch video**.
 
-Every video comes with what you need to post it:
+Every story gets one folder of its own, `ORGANIZED/<Story title>/`, holding only what you upload:
 
-| What | Where it goes |
+| What | File |
 | --- | --- |
-| The long video | `1 Videos/Long Videos/` |
-| The Short | `1 Videos/Shorts/` |
-| A thumbnail | `2 Thumbnails/` |
-| The title, description and captions file | `3 Upload Text/` |
+| The long video | `<Title>.mp4` |
+| The teaser Short (the same title, made as a Short) | `<Title>-Short.mp4` |
+| A thumbnail | `<Title>-thumbnail.jpg` |
+| YouTube title, description, chapters, tags and settings, for both | `<Title>-YouTube.txt` |
 
-These folders sit two levels above the Scriptly folder. Nothing is ever written over: a second render of the same story is saved as "Name (2)".
+`ORGANIZED` sits two levels above the Scriptly folder. A new story gets a new folder; remaking a story replaces its old file. Subtitles stay with the story's working files in `projects/`.
 
 Two more touches: **Add a song** lays your own music under the film, and **New take** remakes the voice for just one line.
 
