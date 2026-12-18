@@ -631,3 +631,11 @@ window.seek = seek;
 
 // This file holds the page's one state, so it cannot be swapped under a running page: start again instead.
 if (import.meta.hot) import.meta.hot.accept(() => location.reload());
+
+// For scripted runs and checks (a batch of stories, a test): open a story, press a step, read where the steps stand.
+(window as unknown as { scriptly?: unknown }).scriptly = {
+  openStory, runStep,
+  id: () => st.id,
+  steps: () => steps().map(s => ({ key: s.key, title: s.title, sub: s.sub, state: s.state })),
+  problems: () => problems().map(p => ({ row: p.row, why: (p as unknown as { why?: string; msg?: string }).why ?? (p as unknown as { msg?: string }).msg ?? '' })),
+};
