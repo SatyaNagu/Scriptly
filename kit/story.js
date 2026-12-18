@@ -665,7 +665,7 @@ const AIR = { snow: ['snow', 'snowing', 'barf', 'बर्फ़'], fog: ['fog',
 MOODS.evening.push('sunrise', 'dawn', 'golden hour'); words2(AIR, MORE_AIR); Object.assign(MOODS, AIR);
 Object.assign(MOODS, AIR);
 // the drawing engine's version: raise it when films would come out looking better, so finished films offer to be made again
-const ENGINE = '2026.12.18b-classic';
+const ENGINE = '2026.12.18c-classic';
 // on the move: the world slides past behind whoever rides (it happens by itself when everyone in sight rides)
 MOODS.travel = ['travel', 'travelling', 'traveling', 'journey', 'on the way', 'safar', 'road trip', 'on the road', 'raaste mein', 'rastey mein'];
 
