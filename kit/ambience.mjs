@@ -39,7 +39,9 @@ export function ambience(film, SR, lib = {}) {
     if (d.type === 'act' && d.act === 'bell') for (let k = 0; k < 2; k++) hits.push([L.a + .35 + k * .7, 'bell']);
     if (d.type === 'act' && d.act === 'knock') for (let k = 0; k < 3; k++) hits.push([L.a + .25 + k * .2, 'knock']);
     if (d.type === 'hold' && d.prop === 'door') hits.push([L.a + .3, 'thud']);
-    if (d.type === 'move') { const t0 = d.auto ? L.a - .15 : L.a, gap = d.run ? .19 : .33; for (let t = t0 + .1; t < t0 + (d.run ? .85 : 1.35); t += gap) hits.push([t, 'step']); } }));
+    // footsteps: a soft heel and toe on the floor of the place (wood or tile indoors, grit outdoors), each step a little different
+    if (d.type === 'move') { const t0 = d.auto ? L.a - .15 : L.a, gap = d.run ? .3 : .52, inside = INDOOR.includes(sc.set); let k = 0;
+      for (let t = t0 + .12; t < t0 + (d.run ? .95 : 1.6); t += gap * (.94 + ((k * 37) % 11) / 90), k++) hits.push([t, d.run ? 'run' : 'step', inside, k]); } }));
   hits.sort((a, b) => a[0] - b[0]);
   // ---- recordings and the noise-made sounds of things, rides, acts and moments
   const has = n => lib[n] && lib[n].length, turn = {}, pick = n => { const v = lib[n]; turn[n] = ((turn[n] ?? -1) + 1) % v.length; return v[turn[n]]; };
@@ -97,14 +99,32 @@ export function ambience(film, SR, lib = {}) {
   const cHit = pole(1800, SR), cStep = pole(260, SR), cKnock = pole(700, SR), cRoad = pole(160, SR), cPass = pole(700, SR), cTalkLo = pole(300, SR), cTalkHi = pole(1300, SR), cRoar = pole(240, SR);
   const st = { hi: 0, hitAt: -1, kind: '', hL: 0, hitLp: 0, stepLp: 0, si: 0, rB: 0, rL: 0, pB: 0, pL: 0, passAt: 0, passPan: 0, passT: -9, tL1: 0, tL2: 0, tR1: 0, tR2: 0, sy: 0, syAt: 0, fB: 0, fL: 0, hL: 0, hR: 0, lL: 0, lR: 0, bL: 0, bR: 0, wL: 0, wR: 0, sL: 0, sR: 0, sbL: 0, sbR: 0, boom: 0, boomB: 0, pop: 0, popAt: 0, popPan: 0, popEnvAt: -1 };
   const fade = Math.trunc(.6 * SR);
+  // A footstep is not a thud. A heel lands (a short tap with its weight in the mids, 300 Hz to 3 kHz), the sole rolls with a soft scuff,
+  // and the toe touches down a moment later, quieter. Indoors it is a clean tap on wood or tile; outdoors the scuff is gritty and longer.
+  // Alternate feet land a little differently, so a walk never sounds like the same knock repeated.
+  const cFbHi = pole(1500, SR), cFbLo = pole(260, SR), cScuff = pole(3000, SR), cScuffLo = pole(900, SR), cBody = pole(140, SR);
+  Object.assign(st, { fh1: 0, fh1b: 0, fh2: 0, fs1: 0, fs2: 0, fb: 0 });
+  function footstep(u, n) {
+    const k = st.stepK, foot = k % 2 ? .8 : 1, run = st.kind === 'run', inside = st.inside;
+    // band-passed noise for the tap, high-passed noise for the scuff, a whisper of low body (too much of it is what made the old knock)
+    st.fh1 += cFbHi * (n - st.fh1); st.fh1b += cFbHi * (st.fh1 - st.fh1b); st.fh2 += cFbLo * (st.fh1b - st.fh2); const tap = (st.fh1b - st.fh2) * 1.8;
+    st.fs1 += cScuff * (n - st.fs1); st.fs2 += cScuffLo * (st.fs1 - st.fs2); const scuff = st.fs1 - st.fs2;
+    st.fb += cBody * (n - st.fb);
+    const toeAt = run ? .045 : .075 + (k % 3) * .008;
+    const heel = Math.min(1, u / .002) * Math.exp(-u / (inside ? .016 : .022));
+    const toe = u > toeAt ? Math.min(1, (u - toeAt) / .003) * Math.exp(-(u - toeAt) / .014) * .45 : 0;
+    const roll = u > .006 ? Math.exp(-(u - .006) / (inside ? .035 : .07)) * Math.min(1, (u - .006) / .012) : 0;
+    const v = tap * (heel + toe) * (inside ? 1 : .8) + scuff * roll * (inside ? .12 : .3) + st.fb * heel * .35;
+    return v * foot * (run ? .5 : .38);
+  }
   // one short sound at a time, shaped from noise
-  function hit(i) { while (st.hi < hits.length && i >= Math.trunc(hits[st.hi][0] * SR)) { st.hitAt = Math.trunc(hits[st.hi][0] * SR); st.kind = hits[st.hi][1]; st.hi++; }
+  function hit(i) { while (st.hi < hits.length && i >= Math.trunc(hits[st.hi][0] * SR)) { const h = hits[st.hi]; st.hitAt = Math.trunc(h[0] * SR); st.kind = h[1]; st.inside = !!h[2]; st.stepK = h[3] || 0; st.hi++; }
     if (st.hitAt < 0) return 0; const u = (i - st.hitAt) / SR; if (u > (st.kind === 'bell' ? 1.6 : .5)) return 0; const n = rand();
     if (st.kind === 'slap') { st.hitLp += cHit * (n - st.hitLp); return (n - st.hitLp) * Math.exp(-u / .018) * .55; }
     if (st.kind === 'clap') { st.hitLp += cHit * (n - st.hitLp); return (n - st.hitLp * .6) * Math.exp(-u / .022) * .32; }
     if (st.kind === 'bell') { let v = n * Math.exp(-u / .004) * .2; for (const [f, a, dk] of [[523, .5, .9], [1046, .3, .6], [1443, .22, .45], [2825, .12, .25], [4650, .06, .15]]) v += Math.sin(TAU * f * u + f) * a * Math.exp(-u / dk) * Math.min(1, u / .002); return v * .16; }
     if (st.kind === 'knock') { st.hitLp += cKnock * (n - st.hitLp); return st.hitLp * Math.exp(-u / .03) * 1.4; }
-    if (st.kind === 'step') { st.stepLp += cStep * (n - st.stepLp); return st.stepLp * Math.exp(-u / .045) * .9; }
+    if (st.kind === 'step' || st.kind === 'run') return footstep(u, n);
     st.stepLp += cStep * .5 * (n - st.stepLp); return st.stepLp * Math.min(1, u / .01) * Math.exp(-u / .14) * 1.6; }
   // one noise-made sound at sample i of its own life (u seconds in, of dur seconds), with its own filter memory
   const P = { hp: pole(3200, SR), mid: pole(1600, SR), lo: pole(420, SR), steam: pole(5000, SR), fan: pole(260, SR) };
