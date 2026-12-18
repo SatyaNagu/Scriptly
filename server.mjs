@@ -14,10 +14,9 @@ import { ambience } from './kit/ambience.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LOVE = path.resolve(HERE, '..', '..');                // the LoveStory folder
 const PROJECTS = path.join(HERE, 'projects'); mkdirSync(PROJECTS, { recursive: true });
-const OUT_VIDEO = path.join(LOVE, '1 Videos', 'Long Videos');
-const OUT_SHORT = path.join(LOVE, '1 Videos', 'Shorts');
-const OUT_THUMB = path.join(LOVE, '2 Thumbnails');
-const OUT_TEXT = path.join(LOVE, '3 Upload Text');
+// every story gets one folder of its own, named after it: the video, the teaser Short, the thumbnail and the YouTube text, nothing else
+const ORGANIZED = path.join(LOVE, 'ORGANIZED');
+const storyFolder = title => path.join(ORGANIZED, String(title || 'Untitled').replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim() || 'Untitled');
 const BUILT = path.join(HERE, 'web', 'dist');               // the newer studio page, once it has been built
 const VOICE_STUDIO = 'http://127.0.0.1:3900';
 const PORT = Number(process.argv.slice(2).find(a => /^\d+$/.test(a)) || 4600);
@@ -52,6 +51,11 @@ function readJson(p, fallback) { try { return JSON.parse(readFileSync(p, 'utf8')
 const writeJson = (p, obj) => writeFileSync(p, JSON.stringify(obj), 'utf8');
 const firstFile = (folder, test) => { try { return readdirSync(folder).find(f => test.test(f)) || null; } catch { return null; } };
 const songOf = d => firstFile(d, /^music\./i);
+/** A finished file goes in under its own name: a remake takes the old one's place. If the old one is open somewhere (a player), the new one gets " (2)". */
+function putFinished(tmp, final) {
+  try { if (existsSync(final)) unlinkSync(final); renameSync(tmp, final); return final; }
+  catch { const alt = freeName(path.dirname(final), path.basename(final, path.extname(final)), path.extname(final)); renameSync(tmp, alt); return alt; }
+}
 /** A name that is not taken: a finished file is never written over. */
 function freeName(folder, stem, ext) {
   mkdirSync(folder, { recursive: true }); let p = path.join(folder, stem + ext);
@@ -266,6 +270,64 @@ function mmss(t) { t = Math.trunc(t); return `${Math.floor(t / 60)}:${String(t %
 // "coffee shop" -> "Coffee Shop": a capital wherever a word starts
 function titleCase(s) { let was = false, out = ''; for (const c of s) { const letter = c.toLowerCase() !== c.toUpperCase(); out += !letter ? c : was ? c.toLowerCase() : c.toUpperCase(); was = letter; } return out; }
 
+// ---------------- the YouTube text ----------------
+// One file per story with what the upload asks for: title, description, tags, hashtags and settings, for the video and for its teaser Short.
+// Each part rewrites only its own half, so the long video and the Short (two stories with one title) share one file.
+const TAG_BASE = ['hindi love story', 'love story', 'emotional love story', 'heart touching love story', 'animated love story', 'hindi kahani', 'hindi story', 'cartoon love story',
+  'sad love story', 'romantic story', 'true love', 'sachcha pyaar', 'pyaar ki kahani', 'love story in hindi', 'dil ki diary', 'hindi animated story', 'moral story hindi'];
+// a few things the story itself is about bring their own searches
+const TAG_HINTS = [
+  [f => Object.values(f.people || {}).filter(p => p.kind && (p.kind.grand || p.kind.elder)).length >= 2, ['old couple love story', 'dadaji dadi love story', 'grandparents love story', 'forever love']],
+  [f => /rain|storm/.test(sets(f)), ['baarish love story', 'rain love story']],
+  [f => /flashback/.test(sets(f)), ['flashback love story']],
+  [f => /wedding|shaadi/.test(sets(f)), ['shaadi love story', 'arranged marriage love story']],
+  [f => /college|classroom|campus/.test(sets(f)), ['college love story', 'school love story']],
+  [f => /train|station|metro|bus/.test(sets(f)), ['train love story', 'journey love story']],
+  [f => /village|fields|mela/.test(sets(f)), ['village love story', 'gaon ki kahani']],
+  [f => (f.scenes || []).some(sc => (sc.dirs || []).some(q => q.mood === 'heartbroken' || q.act === 'heartbreak')), ['breakup story', 'heartbreak story']],
+];
+function sets(f) { return (f.scenes || []).map(sc => String(sc.set || '') + ' ' + String(sc.tag || '')).join(' ').toLowerCase(); }
+function ytTags(film) {
+  const t = String(film.title || '').trim(), out = [t.toLowerCase(), t.toLowerCase() + ' love story'];
+  for (const [test, tags] of TAG_HINTS) { try { if (test(film)) out.push(...tags); } catch {} }
+  out.push(...TAG_BASE);
+  // YouTube takes up to 500 characters of tags
+  const seen = new Set(), keep = []; let len = 0;
+  for (const g of out) { if (!g || seen.has(g)) continue; if (len + g.length + 2 > 480) break; seen.add(g); keep.push(g); len += g.length + 2; }
+  return keep;
+}
+function youtubeText(old, film, short, result) {
+  const told = film.lines.filter(L => !L.who), said = film.lines.filter(L => L.who);
+  const hook = told.slice(0, 2).map(L => L.rom).join(' ') || film.title;
+  const close = (told[told.length - 1] || {}).rom || '';
+  const tags = ytTags(film), hash = '#' + slug(film.title).replace(/-/g, '');
+  const LONG = '=================== THE VIDEO ===================', SHORT = '=============== THE TEASER SHORT ===============';
+  let part;
+  if (!short) {
+    const chapters = film.scenes.map((s, i) => `${mmss(i === 0 ? 0 : s.s0)} ${titleCase((s.tag || s.set).split(',')[0].trim())}`).join('\n');
+    const quote = said.find(L => /\?/.test(L.rom) && L.rom.length < 90) || said[0];
+    part = `${LONG}\nFile: ${path.basename(result.video)} (${mmss(film.DURATION)}, 1920 x 1080)\nThumbnail: ${result.thumb ? path.basename(result.thumb) : '(none)'}\n\n`
+      + `--- TITLE ---\n${film.title} | Emotional Hindi Love Story ❤️\n\n`
+      + `--- DESCRIPTION ---\n${hook}\n${quote ? '\n"' + quote.rom + '"\n' : ''}\n${close && close !== hook ? close + '\n\n' : ''}`
+      + `Agar kahani dil ko chhoo gayi, toh Like karo, Share karo aur Subscribe karo Dil Ki Diary ko. ❤️\n\n⏱️ Chapters\n${chapters}\n\n`
+      + `#lovestory #hindistory ${hash} #emotionalstory #hindikahani #dilkidiary\n\n`
+      + `--- TAGS (paste in the Tags box) ---\n${tags.join(', ')}\n\n`
+      + `--- SETTINGS ---\nAudience: Not made for kids. Category: Film & Animation. Language: Hindi. Captions: Hindi.\n`
+      + `End screen: the last ${Math.trunc(film.DURATION - film.endStart)} seconds (${mmss(film.endStart)} to ${mmss(film.DURATION)}) are left for it.\n`;
+  } else {
+    part = `${SHORT}\nFile: ${path.basename(result.video)} (${mmss(film.DURATION)}, 1080 x 1920)\n\n`
+      + `--- TITLE ---\n${film.title} \u{1F97A} | Hindi Love Story #shorts\n\n`
+      + `--- DESCRIPTION ---\n${hook}\n\n${close && close !== hook ? close + '\n\n' : ''}Poori kahani channel par dekho: ${film.title}. \u{1F447}\n\n#shorts #lovestory #hindistory ${hash} #dilkidiary\n\n`
+      + `--- TAGS (paste in the Tags box) ---\n${['shorts', ...tags].join(', ')}\n\n`
+      + `--- SETTINGS ---\nAudience: Not made for kids. Language: Hindi. Link the full video as the Short's related video.\n`;
+  }
+  // keep the other half if it is already there
+  const cut = (txt, head) => { const i = txt.indexOf(head); if (i < 0) return ''; const rest = txt.slice(i + head.length); const j = Math.min(...[LONG, SHORT].map(h => { const k = rest.indexOf(h); return k < 0 ? Infinity : k; })); return (head + (j === Infinity ? rest : rest.slice(0, j))).trim() + '\n'; };
+  const other = short ? cut(old || '', LONG) : cut(old || '', SHORT);
+  const head = `DIL KI DIARY  |  ${film.title}\nYouTube upload text. Copy each block as it is and paste.\n\n`;
+  return head + (short ? (other ? other + '\n' : '') + part : part + (other ? '\n' + other : ''));
+}
+
 async function jobRender(pid, film) {
   const d = pdir(pid); writeJson(path.join(d, 'film.json'), film);
   if (typeof film.DURATION !== 'number') throw oops('KeyError', "'DURATION'");
@@ -284,20 +346,17 @@ async function jobRender(pid, film) {
   let parts; try { parts = await Promise.allSettled(Array.from({ length: n }, (_, i) => part(i))); } finally { clearInterval(watch); }
   const failed = parts.find(p => p.status === 'rejected'); if (failed) throw failed.reason;
   JOB.done = total; JOB.note = 'Putting it together';
-  const name = slug(film.title) + (short ? '-Short' : '');
-  const video = freeName(short ? OUT_SHORT : OUT_VIDEO, name, '.mp4');
+  const folder = storyFolder(film.title), stem = slug(film.title), name = stem + (short ? '-Short' : '');
+  mkdirSync(folder, { recursive: true });
+  const made = path.join(d, 'made.mp4');
   await run('ffmpeg', ['-y', '-v', 'error', '-framerate', String(fps), '-i', path.join(frames, 'f%05d.jpg'), '-i', path.join(d, 'film.wav'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '17',
-    '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', video]);
-  const lines = film.lines, told = lines.filter(L => !L.who);
-  const hook = told.slice(0, 2).map(L => L.rom).join(' ') || film.title;
-  const tags = '#lovestory #hindistory #hindikahani #lovestoryhindi #animatedstory #romanticstory #desilovestory #storytime';
+    '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', made]);
+  const video = putFinished(made, path.join(folder, name + '.mp4'));
+  const lines = film.lines;
   const result = { video, name: path.basename(video), seconds: film.DURATION, sig: film.sig ?? null, short };
-  let text;
-  if (short) {
-    text = freeName(OUT_TEXT, name + '-post-copy', '.txt');
-    writeText(text, `DIL KI DIARY  |  ${film.title} (Short)\nCopy each block as it is and paste.\n\n--- TITLE ---\n${film.title} | Hindi Love Story #shorts\n\n--- DESCRIPTION ---\n${hook}\n\n`
-      + `Aage kya hua? Apna guess comments mein likho. \u{1F447}\n\n#shorts ${tags}\n\n--- SETTINGS ---\nNot made for kids. Language: Hindi.\n`);
-  } else {
+  // the subtitles stay with the story's working files (Workshop/studio/projects/...), so the story folder holds only what gets uploaded
+  writeText(path.join(d, name + '.hi-Latn.srt'), lines.map((L, i) => `${i + 1}\n${srtTime(L.a)} --> ${srtTime(L.b + .25)}\n${L.rom}\n`).join('\n'));
+  if (!short) {
     // thumbnail: a still from the liveliest spoken line, with the title in big letters
     let spoken = lines.filter(L => L.who); if (!spoken.length) spoken = lines;
     const best = spoken.find(L => (L.mood || {}).laugh || (L.mood || {}).excl) || spoken[0] || null;
@@ -308,19 +367,12 @@ async function jobRender(pid, film) {
     const tt = hot ? hot.t : best ? best.a + Math.min(.7, (best.b - best.a) / 2) : 1;
     const shots = path.join(d, 'thumb'); rmSync(shots, { recursive: true, force: true });
     await run(process.execPath, [renderer, url, shots, String(fps), String(pyRound(tt, 2)), '0', '0', 'window.THUMB=true'], { env: sizeEnv });
-    const thumb = freeName(OUT_THUMB, name + '-thumbnail', '.jpg'), still = firstFile(shots, /\.png$/i);
-    if (still) await run('ffmpeg', ['-y', '-v', 'error', '-i', path.join(shots, still), '-vf', 'scale=1280:720', '-q:v', '2', thumb]);
-    const srt = freeName(OUT_TEXT, name + '.hi-Latn', '.srt');
-    writeText(srt, lines.map((L, i) => `${i + 1}\n${srtTime(L.a)} --> ${srtTime(L.b + .25)}\n${L.rom}\n`).join('\n'));
-    const chapters = film.scenes.map((s, i) => `${mmss(i === 0 ? 0 : s.s0)} ${titleCase((s.tag || s.set).split(',')[0].trim())}`).join('\n');
-    const es = film.endStart, rel = p => path.relative(LOVE, p);
-    text = freeName(OUT_TEXT, name + '-YouTube', '.md');
-    writeText(text, `# ${film.title}: YouTube upload pack\n\n**Video:** ${rel(video)} (${mmss(film.DURATION)}, 1920 x 1080)\n**Thumbnail:** ${rel(thumb)}\n**Subtitles:** ${rel(srt)}\n\n`
-      + `## Title\n${film.title} | Hindi Love Story #lovestory #hindistory\n\n## Description\n${hook}\n\nAapko yeh kahani kaisi lagi? Comment mein batao. \u{1F447}\n\n⏱️ Chapters\n${chapters}\n\n${tags}\n\n`
-      + `## End screen\nThe last ${Math.trunc(film.DURATION - es)} seconds (${mmss(es)} to ${mmss(film.DURATION)}) are made for it: two frames and a circle.\n\n`
-      + `## Settings\nNot made for kids. Category: Film & Animation. Language: Hindi. Upload the .srt as Hindi subtitles.\n`);
-    rmSync(shots, { recursive: true, force: true }); result.thumb = thumb;
+    const still = firstFile(shots, /\.png$/i), tmpThumb = path.join(d, 'thumb.jpg');
+    if (still) { await run('ffmpeg', ['-y', '-v', 'error', '-i', path.join(shots, still), '-vf', 'scale=1280:720', '-q:v', '2', tmpThumb]); result.thumb = putFinished(tmpThumb, path.join(folder, stem + '-thumbnail.jpg')); }
+    rmSync(shots, { recursive: true, force: true });
   }
+  const text = path.join(folder, stem + '-YouTube.txt');
+  writeText(text, youtubeText(existsSync(text) ? readText(text) : '', film, short, result));
   result.text = text;
   rmSync(frames, { recursive: true, force: true });
   JOB.result = result; writeJson(path.join(d, short ? 'result-short.json' : 'result.json'), result);

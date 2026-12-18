@@ -369,7 +369,7 @@ export function goState(): GoState {
     return { act: 'voice', label: 'Give it a voice', sub };
   }
   const r = resultNow(f);
-  if (r && r.sig === sigOf(f)) return { act: 'watch', done: true, label: short ? 'Watch the Short' : 'Watch the film', sub: 'Saved in 1 Videos › ' + (short ? 'Shorts' : 'Long Videos') };
+  if (r && r.sig === sigOf(f)) return { act: 'watch', done: true, label: short ? 'Watch the Short' : 'Watch the film', sub: 'Saved in ORGANIZED › ' + f.title };
   if (short) return { act: 'film', label: 'Make the Short', sub: err || (f.DURATION > 180 ? `${mmss(f.DURATION)} is too long for a Short: 3:00 is the limit` : `${mmss(f.DURATION)} tall video, with text to paste`) };
   return { act: 'film', label: 'Make the film', sub: err || `${mmss(f.DURATION)} long, with thumbnail and subtitles` };
 }
@@ -424,7 +424,7 @@ export function steps(): Step[] {
   let s3: Step;
   if (run && j!.kind !== 'voice') s3 = { key: 'film', title: 'Making video', sub: `${j!.note || 'Working'} · ${Math.round((j!.total ? j!.done / j!.total : 0) * 100)}%`, state: 'busy', pct: j!.total ? j!.done / j!.total : 0 };
   else if (!ok2) s3 = { key: 'film', title: short ? 'Make the Short' : 'Make video', sub: s2.state === 'busy' ? 'Waiting for the voices' : 'Add voices first', state: 'locked' };
-  else if (made) s3 = { key: 'film', title: short ? 'Watch the Short' : 'Watch video', sub: 'Saved in 1 Videos › ' + (short ? 'Shorts' : 'Long Videos'), state: 'done' };
+  else if (made) s3 = { key: 'film', title: short ? 'Watch the Short' : 'Watch video', sub: 'Saved in ORGANIZED › ' + f.title, state: 'done' };
   else s3 = { key: 'film', title: short ? 'Make the Short' : 'Make video', sub: (j && j.error) || (short && f!.DURATION > 180 ? `${mmss(f!.DURATION)} is too long: 3:00 is the limit` : `${mmss(f!.DURATION)} long · with thumbnail and subtitles`), state: 'ready' };
   return [s1, s2, s3];
 }
