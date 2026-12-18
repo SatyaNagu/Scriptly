@@ -451,7 +451,8 @@ const ARRIVE = /(?<!भूल )(आई|आया|आए|आ गई|आ गया
 // things the telling itself mentions: "नीली छतरी" puts an umbrella in her hand. A sentence that says the thing is missing
 // ("छतरी घर पर भूल आया", "छतरी नहीं ख़रीदी") gives nobody anything.
 const MISSING = /(भूल|नहीं|बिना|घर पर|छोड़|खो ग|टूट|ख़रीद|खरीद|चाहिए|माँग|मांग|होती|होता)/, HOLDING = /(हाथ में|हाथों में|लेकर|पकड़|थामे|लिए हुए)/;
-function thingIn(dev) { for (const part of dev.split(/[।.!?]/)) { if (MISSING.test(part)) continue; for (const k in THINGS) if (THINGS[k].seenRe && !THINGS[k].wear && !THINGS[k].ground && THINGS[k].seenRe.test(part)) return k; } return null; }
+// the page's own name, "Dil Ki Diary", is said at the end of many stories: it is not a diary in anyone's hand
+function thingIn(dev) { for (const part of dev.replace(/दिल\s*की\s*डायरी/g, ' ').split(/[।.!?]/)) { if (MISSING.test(part)) continue; for (const k in THINGS) if (THINGS[k].seenRe && !THINGS[k].wear && !THINGS[k].ground && THINGS[k].seenRe.test(part)) return k; } return null; }
 
 // ---------------- stage directions: plain lines like "Riya sits", "Aman is angry", "Riya walks out" ----------------
 const FEELINGS = { heartbroken: ['heartbroken', 'heart broken', 'broken hearted', 'broken-hearted', 'brokenhearted', 'dil toota', 'shattered', 'devastated', 'crushed'], relieved: ['relieved', 'sukoon', 'raahat', 'at peace', 'calm and happy', 'free', 'light hearted'], determined: ['determined', 'serious', 'focused', 'ziddi', 'ready', 'firm', 'brave', 'bahadur'], happy: ['grateful', 'thankful', 'shukraguzar', 'hopeful', 'umeed se', 'happy', 'khush', 'glad', 'smiling', 'joyful', 'cheerful', 'delighted', 'pleased', 'overjoyed', 'very happy', 'so happy', 'elated', 'content', 'khush khush'], sad: ['lonely', 'akela', 'akeli', 'tanha', 'alone', 'sad', 'udaas', 'upset', 'dukhi', 'unhappy', 'depressed', 'low', 'gloomy', 'down', 'very sad', 'so sad', 'miserable', 'sorrowful', 'dukhi', 'emotional'], angry: ['angry', 'gussa', 'naraz', 'naraaz', 'furious', 'mad', 'annoyed', 'irritated', 'upset with', 'very angry', 'so angry', 'enraged', 'frustrated', 'gussa', 'gusse mein', 'krodhit', 'furious'], shy: ['shy', 'sharma', 'blushing', 'embarrassed', 'shy', 'embarrassed', 'blushing', 'sharmayi', 'sharmaya', 'sharmili', 'bashful', 'coy', 'awkward'],
@@ -664,7 +665,7 @@ const AIR = { snow: ['snow', 'snowing', 'barf', 'बर्फ़'], fog: ['fog',
 MOODS.evening.push('sunrise', 'dawn', 'golden hour'); words2(AIR, MORE_AIR); Object.assign(MOODS, AIR);
 Object.assign(MOODS, AIR);
 // the drawing engine's version: raise it when films would come out looking better, so finished films offer to be made again
-const ENGINE = '2026.12.18-classic';
+const ENGINE = '2026.12.18b-classic';
 // on the move: the world slides past behind whoever rides (it happens by itself when everyone in sight rides)
 MOODS.travel = ['travel', 'travelling', 'traveling', 'journey', 'on the way', 'safar', 'road trip', 'on the road', 'raaste mein', 'rastey mein'];
 
