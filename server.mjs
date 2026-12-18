@@ -307,12 +307,14 @@ function youtubeText(old, film, short, result) {
   const LONG = '=================== THE VIDEO ===================', SHORT = '=============== THE TEASER SHORT ===============';
   let part;
   if (!short) {
-    const chapters = film.scenes.map((s, i) => `${mmss(i === 0 ? 0 : s.s0)} ${titleCase((s.tag || s.set).split(',')[0].trim())}`).join('\n');
+    const chapters = film.scenes.map((s, i) => [mmss(i === 0 ? 0 : s.s0), titleCase((s.tag || s.set).split(',')[0].trim())]).filter((c, i, a) => !i || c[1] !== a[i - 1][1]);
+    // YouTube shows chapters only when there are at least three
+    const chapterBlock = chapters.length >= 3 ? `⏱️ Chapters\n${chapters.map(c => c.join(' ')).join('\n')}\n\n` : '';
     const quote = said.find(L => /\?/.test(L.rom) && L.rom.length < 90) || said[0];
     part = `${LONG}\nFile: ${path.basename(result.video)} (${mmss(film.DURATION)}, 1920 x 1080)\nThumbnail: ${result.thumb ? path.basename(result.thumb) : '(none)'}\n\n`
       + `--- TITLE ---\n${film.title} | Emotional Hindi Love Story ❤️\n\n`
       + `--- DESCRIPTION ---\n${hook}\n${quote ? '\n"' + quote.rom + '"\n' : ''}\n${close ? close + '\n\n' : ''}${ask ? ask + ' \u{1F447}\n\n' : ''}`
-      + `Agar kahani dil ko chhoo gayi, toh Like karo, Share karo aur Subscribe karo Dil Ki Diary ko. ❤️\n\n⏱️ Chapters\n${chapters}\n\n`
+      + `Agar kahani dil ko chhoo gayi, toh Like karo, Share karo aur Subscribe karo Dil Ki Diary ko. ❤️\n\n${chapterBlock}`
       + `#lovestory #hindistory ${hash} #emotionalstory #hindikahani #dilkidiary\n\n`
       + `--- TAGS (paste in the Tags box) ---\n${tags.join(', ')}\n\n`
       + `--- SETTINGS ---\nAudience: Not made for kids. Category: Film & Animation. Language: Hindi. Captions: Hindi.\n`
